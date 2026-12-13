@@ -1,0 +1,17 @@
+# Build output
+target/
+
+# Serialized local data (created at runtime) - never commit real data files
+src/main/resources/data/*.ser
+data/*.ser
+*.ser
+
+# IDE / OS files
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+{
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "automatic",
+  "java.format.enabled": true,
+  "java.inlayHints.parameterNames.enabled": "all",
+  "java.project.sourceEncoding": "UTF-8",
+  "maven.terminal.customPassThrough": false,
+  "maven.view": "hierarchical",
+  "editor.tabSize": 4,
+  "editor.insertSpaces": true,
+  "files.eol": "\n",
+  "files.encoding": "utf8"
+}

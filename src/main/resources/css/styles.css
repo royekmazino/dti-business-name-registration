@@ -1,0 +1,460 @@
+/*
+ * DTI Business Name Registration System - the ONE external stylesheet.
+ * Every screen (login, applicant, staff) uses these classes so colours,
+ * fonts, and spacing stay consistent. Phase 7 (complete).
+ * Palette: deep DTI blue, gold accent, light grey-blue page background.
+ */
+
+/* ---------- Base ---------- */
+
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 14px;
+    -fx-text-fill: #1f2a36;
+}
+
+.app-root {
+    -fx-background-color: #eef3f8;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+    -fx-background-color: #083a6b;
+    -fx-pref-width: 248px;
+    -fx-min-width: 220px;
+}
+
+.sidebar-title {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-line-spacing: 2px;
+}
+
+.sidebar-user-box {
+    -fx-background-color: #0b4f8c;
+    -fx-background-radius: 8px;
+}
+
+.sidebar-user-name {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.sidebar-user-role {
+    -fx-text-fill: #bcd6f2;
+    -fx-font-size: 12px;
+}
+
+.sidebar-note {
+    -fx-text-fill: #8fb4da;
+    -fx-font-size: 11px;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #d7e7f7;
+    -fx-font-size: 14px;
+    -fx-padding: 10px 12px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.nav-button:hover {
+    -fx-background-color: #0b4f8c;
+    -fx-text-fill: #ffffff;
+}
+
+.nav-button-active {
+    -fx-background-color: #c9a227;
+    -fx-text-fill: #1f2a36;
+    -fx-font-weight: bold;
+}
+
+.nav-button-active:hover {
+    -fx-background-color: #d9b23a;
+}
+
+/* ---------- Content / pages ---------- */
+
+.content-scroll {
+    -fx-background-color: transparent;
+}
+
+.content-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.page-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #083a6b;
+}
+
+.page-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #5a6b7c;
+}
+
+.card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 10px;
+    -fx-border-color: #d4e0ec;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-effect: dropshadow(gaussian, rgba(8, 58, 107, 0.08), 8, 0.0, 0, 2);
+}
+
+.card-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #083a6b;
+}
+
+.inner-section {
+    -fx-padding: 12px 0px 12px 0px;
+    -fx-border-color: transparent transparent #d4e0ec transparent;
+    -fx-border-width: 0px 0px 1px 0px;
+}
+
+.field-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5a6b7c;
+}
+
+.readonly-value {
+    -fx-font-size: 14px;
+    -fx-text-fill: #1f2a36;
+}
+
+.hint-text {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64798e;
+}
+
+.error-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #b3261e;
+    -fx-font-weight: bold;
+}
+
+.warning-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #9a6700;
+    -fx-font-weight: bold;
+}
+
+.success-text {
+    -fx-font-size: 13px;
+    -fx-text-fill: #1e7d32;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Inputs ---------- */
+
+.text-input {
+    -fx-font-size: 14px;
+    -fx-padding: 8px 10px;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #b9c9da;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.text-input:focused {
+    -fx-border-color: #0b4f8c;
+    -fx-border-width: 1.5px;
+}
+
+.combo-box .list-cell {
+    -fx-font-size: 14px;
+}
+
+.radio-button {
+    -fx-font-size: 14px;
+    -fx-text-fill: #1f2a36;
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+    -fx-font-size: 14px;
+    -fx-padding: 9px 18px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.primary-button {
+    -fx-background-color: #0b4f8c;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+.primary-button:hover {
+    -fx-background-color: #0e63b0;
+}
+
+.primary-button:disabled {
+    -fx-background-color: #9db8d2;
+    -fx-text-fill: #eef3f8;
+}
+
+.secondary-button {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #0b4f8c;
+    -fx-border-width: 1.5px;
+    -fx-text-fill: #0b4f8c;
+    -fx-font-weight: bold;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #e3edf7;
+}
+
+.danger-button {
+    -fx-background-color: #b3261e;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+.danger-button:hover {
+    -fx-background-color: #c93a33;
+}
+
+.danger-button:disabled {
+    -fx-background-color: #d2a09d;
+    -fx-text-fill: #f8eeee;
+}
+
+/* ---------- Status badges ---------- */
+
+.badge {
+    -fx-padding: 3px 10px;
+    -fx-background-radius: 12px;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.badge-pending {
+    -fx-background-color: #fdf3d7;
+    -fx-text-fill: #9a6700;
+    -fx-border-color: #e3c46a;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+
+.badge-approved {
+    -fx-background-color: #dff3e4;
+    -fx-text-fill: #1e7d32;
+    -fx-border-color: #7fc48f;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+
+.badge-rejected {
+    -fx-background-color: #fbe3e1;
+    -fx-text-fill: #b3261e;
+    -fx-border-color: #e79a95;
+    -fx-border-radius: 12px;
+    -fx-border-width: 1px;
+}
+
+/* ---------- Step indicator ---------- */
+
+.step-indicator {
+    -fx-padding: 10px 0px 4px 0px;
+}
+
+.step-circle {
+    -fx-min-width: 30px;
+    -fx-min-height: 30px;
+    -fx-pref-width: 30px;
+    -fx-pref-height: 30px;
+    -fx-background-radius: 15px;
+    -fx-border-radius: 15px;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.step-done {
+    -fx-background-color: #1e7d32;
+    -fx-text-fill: #ffffff;
+}
+
+.step-current {
+    -fx-background-color: #0b4f8c;
+    -fx-text-fill: #ffffff;
+    -fx-border-color: #c9a227;
+    -fx-border-width: 2px;
+}
+
+.step-todo {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #64798e;
+    -fx-border-color: #b9c9da;
+    -fx-border-width: 1.5px;
+}
+
+.step-label {
+    -fx-font-size: 12px;
+    -fx-text-fill: #64798e;
+    -fx-alignment: center;
+}
+
+.step-label-current {
+    -fx-text-fill: #083a6b;
+    -fx-font-weight: bold;
+}
+
+.step-label-todo {
+    -fx-text-fill: #8aa0b5;
+}
+
+.step-line {
+    -fx-background-color: #b9c9da;
+}
+
+.step-todo-line {
+    -fx-background-color: #d4e0ec;
+}
+
+/* ---------- Tables ---------- */
+
+.data-table {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #d4e0ec;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.data-table .column-header-background {
+    -fx-background-color: #0b4f8c;
+    -fx-background-radius: 8px 8px 0px 0px;
+}
+
+.data-table .column-header .label {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.data-table .table-row-cell {
+    -fx-font-size: 13px;
+}
+
+.data-table .table-row-cell:selected {
+    -fx-background-color: #d7e7f7;
+    -fx-text-fill: #1f2a36;
+}
+
+/* ---------- Auth screens ---------- */
+
+.auth-screen {
+    -fx-background-color: linear-gradient(to bottom, #083a6b 0%, #0b4f8c 45%, #eef3f8 45.2%, #eef3f8 100%);
+}
+
+.auth-title {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+    -fx-alignment: center;
+}
+
+.auth-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: #d7e7f7;
+    -fx-alignment: center;
+}
+
+.auth-card {
+    -fx-effect: dropshadow(gaussian, rgba(8, 58, 107, 0.20), 16, 0.0, 0, 4);
+}
+
+.auth-scroll {
+    -fx-background-color: transparent;
+    -fx-border-width: 0px;
+}
+
+.auth-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Dashboard stats ---------- */
+
+.stat-value {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0b4f8c;
+}
+
+.stat-label {
+    -fx-font-size: 13px;
+    -fx-text-fill: #64798e;
+}
+
+/* ---------- Agency panel (business type selection) ---------- */
+
+.agency-panel {
+    -fx-padding: 12px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-font-size: 13px;
+}
+
+.agency-dti {
+    -fx-background-color: #dff3e4;
+    -fx-border-color: #1e7d32;
+    -fx-text-fill: #14551f;
+}
+
+.agency-other {
+    -fx-background-color: #fdf3d7;
+    -fx-border-color: #9a6700;
+    -fx-text-fill: #6e4c00;
+}
+
+/* ---------- Certificate ---------- */
+
+.certificate-card {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #c9a227;
+    -fx-border-width: 3px;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-effect: dropshadow(gaussian, rgba(8, 58, 107, 0.15), 12, 0.0, 0, 3);
+}
+
+.certificate-agency {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #083a6b;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+
+.certificate-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #083a6b;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+
+.certificate-no {
+    -fx-font-size: 13px;
+    -fx-text-fill: #64798e;
+    -fx-alignment: center;
+}
+
+.certificate-body {
+    -fx-font-size: 15px;
+    -fx-text-fill: #1f2a36;
+    -fx-line-spacing: 4px;
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}

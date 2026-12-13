@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "MainApp",
+      "request": "launch",
+      "mainClass": "com.dti.registration.ui.MainApp",
+      "projectName": "com.dti.registration-dti-business-name-registration"
+    },
+    {
+      "type": "java",
+      "name": "DTI - Run JavaFX App",
+      "request": "launch",
+      "mainClass": "com.dti.registration.ui.MainApp",
+      "projectName": "dti-business-name-registration"
+    }
+  ]
+}
