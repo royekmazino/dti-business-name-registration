@@ -23,8 +23,8 @@ then on applicant/admin devices run the app and choose **Connect to server (netw
 on the login screen. Full instructions: `docs/NETWORKING.md`.
 
 Tips:
-- First run creates `data/dti-data.ser` and seeds the sample staff account automatically.
-- To start completely fresh, close the app and delete `data/dti-data.ser`, then run again.
+- First run creates the text data file `data/dti-data.txt` (plain text you can open in Notepad — BufferedWriter/BufferedReader storage; accounts and applications persist across restarts) and seeds the sample staff account automatically.
+- To start completely fresh, close the app and delete `data/dti-data.txt`, then run again.
 - JDK 25 may print harmless reflective-access warnings from Maven/JavaFX internals. They are not errors in this project's code.
 
 ## 2. Accounts

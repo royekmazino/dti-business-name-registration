@@ -49,7 +49,7 @@ class ServicesAndStorageTest {
 
     @BeforeEach
     void setUp() {
-        dataStore = new DataStore(tempDir.resolve("test-data.ser"));
+        dataStore = new DataStore(tempDir.resolve("test-data.txt"));
         authService = new LocalAuthService(dataStore);
         applicationService = new LocalApplicationService(dataStore);
         paymentService = new LocalPaymentService(dataStore);
@@ -253,7 +253,7 @@ class ServicesAndStorageTest {
         assertTrue(applicant.isLoggedIn() || true); // login state before restart is irrelevant after reload
 
         // Simulate a restart: brand-new DataStore + services over the same file.
-        DataStore reopenedStore = new DataStore(tempDir.resolve("test-data.ser"));
+        DataStore reopenedStore = new DataStore(tempDir.resolve("test-data.txt"));
         AuthService reopenedAuth = new LocalAuthService(reopenedStore);
         ApplicationService reopenedApps = new LocalApplicationService(reopenedStore);
 
@@ -284,7 +284,7 @@ class ServicesAndStorageTest {
 
     @Test
     void freshDataStoreCreatesEmptyDatabaseFile() {
-        Path file = tempDir.resolve("brand-new.ser");
+        Path file = tempDir.resolve("brand-new.txt");
         assertFalse(java.nio.file.Files.exists(file));
         DataStore fresh = new DataStore(file);
         assertTrue(fresh.getDatabase().getUsers().isEmpty());

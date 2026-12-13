@@ -21,7 +21,7 @@ business rules, but the data now lives centrally on a server device instead of o
 Applicant device                SERVER (one device, console app)          Admin device
 JavaFX app (remote mode)        DTIServer + Local*Services                JavaFX app (remote mode)
   register / submit / pay  ──TCP Request──►  central AppDatabase  ◄──TCP──  staff login / list / approve
-  status / certificate     ◄──Response──    data/dti-data.ser
+  status / certificate     ◄──Response──    data/dti-data.txt
 ```
 
 - Transport: TCP sockets, Java-serialized `network/Request` / `network/Response` objects,
@@ -43,7 +43,7 @@ mvn compile
 java -cp target/classes com.dti.registration.network.ServerMain 5050
 ```
 
-It prints its LAN IP (e.g. `192.168.1.59 : 5050`) and owns `data\dti-data.ser` in that folder.
+It prints its LAN IP (e.g. `192.168.1.59 : 5050`) and owns `data\dti-data.txt` in that folder.
 If Windows Firewall asks, allow Java on **private** networks. All devices must be on the
 same Wi-Fi/LAN. Stop it with Ctrl+C in that window.
 
@@ -65,7 +65,7 @@ After the admin decides on another device, the applicant clicks **Refresh** on
 **Refresh** on the applications list to see newly submitted applications.
 
 ⚠️ Don't run the app in *local* mode on the server device against the same
-`data\dti-data.ser` while the server is running — the server owns that file in network mode.
+`data\dti-data.txt` while the server is running — the server owns that file in network mode.
 
 ## Extending with the Networking subject
 

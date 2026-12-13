@@ -12,7 +12,10 @@ import java.io.Serializable;
  * <ul>
  *   <li>All fields are {@code private final} — set once, in the constructor.</li>
  *   <li>There is <b>no plain-text password field and no password getter</b>.
- *       Only the salt and the salted hash are stored.</li>
+ *       Only the salt and the salted hash are stored (the two
+ *       {@code *ForStorage} accessors at the bottom exist solely so the
+ *       persistence layer in {@code data} can save/load them as text;
+ *       the UI must never call them).</li>
  *   <li>{@code loggedIn} is {@code transient}: it is never written to the data
  *       file, so nobody is "remembered" as logged in after the program closes.</li>
  * </ul>
@@ -80,6 +83,20 @@ public abstract class User implements Authenticatable, Serializable {
 
     public String getUsername() {
         return username;
+    }
+
+    /**
+     * For the persistence layer ONLY ({@code data.DataStore} saving the text
+     * database). Never call this from the UI or services for display/logic —
+     * credential checking happens inside {@link #login(String)}.
+     */
+    public String getPasswordSaltForStorage() {
+        return passwordSalt;
+    }
+
+    /** Persistence-layer only — see {@link #getPasswordSaltForStorage()}. */
+    public String getPasswordHashForStorage() {
+        return passwordHash;
     }
 
     @Override

@@ -79,6 +79,30 @@ public class Payment implements Payable, Serializable {
         return baseFee + lateFee + DOCUMENTARY_STAMP_TAX;
     }
 
+    /**
+     * Rebuilds a payment exactly as it was saved in the text database
+     * (used only by {@code data.DataStore} when loading). Unlike
+     * {@link #processPayment(LocalDate)} this does not generate a new
+     * date/reference — it restores the recorded ones; a paid payment
+     * must have had both, an unpaid one neither.
+     */
+    public static Payment restore(String paymentId, String applicationId, PaymentPurpose purpose,
+                                  double baseFee, double lateFee, PaymentMethod method,
+                                  LocalDate paymentDate, String referenceNo, boolean paid) {
+        Payment payment = new Payment(paymentId, applicationId, purpose, baseFee, lateFee, method);
+        if (paid) {
+            if (paymentDate == null) {
+                throw new IllegalArgumentException("A paid payment must have a payment date.");
+            }
+            payment.paid = true;
+            payment.paymentDate = paymentDate;
+            payment.referenceNo = requireText(referenceNo, "Payment reference number");
+        } else if (paymentDate != null || referenceNo != null) {
+            throw new IllegalArgumentException("An unpaid payment cannot have a date or reference number.");
+        }
+        return payment;
+    }
+
     /** Simulated payment, recorded with today's date. See {@link Payable}. */
     @Override
     public boolean processPayment() {

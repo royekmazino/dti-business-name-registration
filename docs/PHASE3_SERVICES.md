@@ -1,10 +1,17 @@
 # Phase 3 — Services and File Storage (complete)
 
-## `data` package (local file, Java serialization — no database)
-- `AppDatabase` — serializable container: `List<User> users`, `List<Application> applications`
+## `data` package (local TEXT file, BufferedWriter/BufferedReader — no database)
+
+> Updated after Phase 3: file storage was changed from Java serialization (`.ser`) to the
+> plain-text format below at the group's request (professor-suggested BufferedReader/BufferedWriter
+> approach). Behaviour and tests are unchanged; the file is now human-readable in Notepad.
+> (Network messages still use serialized Request/Response objects over TCP.)
+
+- `AppDatabase` — in-memory container: `List<User> users`, `List<Application> applications`
   (payments/certificates live inside each `Application`). Unmodifiable-copy getters; lookup helpers.
-- `DataStore` — the ONLY class using `ObjectInputStream`/`ObjectOutputStream`.
-  Default file `data/dti-data.ser` (project working directory, created at runtime, git-ignored).
+- `DataStore` — the ONLY class doing file I/O, with `BufferedWriter` (save) and
+  `BufferedReader` (load). Default file `data/dti-data.txt` (resolved to the project
+  `data` folder, created at runtime, git-ignored).
   One shared instance, created once in `MainApp`: `getDatabase()` loads once and caches,
   `save()` writes the current copy after every mutation. Tests use `new DataStore(tempPath)`.
 - `DataStorageException` — friendly runtime exception for unreadable/unwritable files.

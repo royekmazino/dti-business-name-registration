@@ -3,26 +3,22 @@ package com.dti.registration.data;
 import com.dti.registration.model.Application;
 import com.dti.registration.model.User;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 /**
  * The whole "database" of this coursework system: every user and every
- * application, kept in memory and serialized to one local file by
- * {@link DataStore} (no real database, per the brief).
+ * application, kept in memory and written to one local TEXT file by
+ * {@link DataStore} with BufferedWriter/BufferedReader (no MySQL yet,
+ * per the brief). This class itself is just the in-memory container.
  *
  * <p>Payments and certificates are NOT stored separately — each one lives
  * inside its {@link Application}, so the object graph stays consistent.
- * Java serialization preserves shared references: the {@code Applicant}
- * inside an application is the same object as the one in {@link #users}.</p>
+ * When loading from text, each application is re-linked to the SAME
+ * {@code Applicant} object held in {@link #users} (matched by user ID).</p>
  */
-public class AppDatabase implements Serializable {
-
-    @Serial
-    private static final long serialVersionUID = 1L;
+public class AppDatabase {
 
     private final List<User> users = new ArrayList<>();
     private final List<Application> applications = new ArrayList<>();

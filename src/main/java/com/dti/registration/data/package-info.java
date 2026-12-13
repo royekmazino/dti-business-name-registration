@@ -1,10 +1,10 @@
 /**
- * Local file storage using Java serialization (no database, per the brief).
+ * Local plain-text file storage using BufferedWriter/BufferedReader (no database).
  *
- * <p>Phase 3 (complete): {@code AppDatabase} (the serializable container holding all
- * users and applications), {@code DataStore} (load/save via
- * {@code ObjectInputStream} / {@code ObjectOutputStream} to {@code data/dti-data.ser}
- * in the project working directory, created at runtime), and
- * {@code DataStorageException}.</p>
+ * <p>{@code AppDatabase} is the in-memory container (all users and applications);
+ * {@code DataStore} saves/loads it to {@code data/dti-data.txt} — one record per
+ * line (USER / APPLICATION / PAYMENT / CERTIFICATE), fields escaped so any text
+ * survives, passwords only as salted hashes. Accounts and applications persist
+ * across restarts. See {@code DataStore} for the format and file-location rules.</p>
  */
 package com.dti.registration.data;

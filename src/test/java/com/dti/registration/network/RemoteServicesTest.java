@@ -59,7 +59,7 @@ class RemoteServicesTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        server = new DTIServer(new DataStore(tempDir.resolve("server-data.ser")), 0);
+        server = new DTIServer(new DataStore(tempDir.resolve("server-data.txt")), 0);
         server.start();
         int port = server.getPort();
 
