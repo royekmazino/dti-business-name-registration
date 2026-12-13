@@ -267,7 +267,12 @@ public class DataStore {
     }
 
     private static void writeField(BufferedWriter writer, String indent, String key, String value) throws IOException {
-        writer.write(indent + key + " = " + encodeV2Field(value));
+        // Pad the key so every '=' sits in the same column and values line up
+        // vertically when the file is opened in Notepad. The parser trims
+        // around '=', so padded and unpadded files both load fine.
+        int width = indent.isEmpty() ? 24 : 18;
+        String paddedKey = key + " ".repeat(Math.max(0, width - key.length()));
+        writer.write(indent + paddedKey + "= " + encodeV2Field(value));
         writer.newLine();
     }
 

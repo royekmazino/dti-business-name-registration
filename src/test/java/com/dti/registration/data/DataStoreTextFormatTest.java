@@ -58,13 +58,15 @@ class DataStoreTextFormatTest {
         assertTrue(text.startsWith("DTI-DATA-v2"), text);
         assertTrue(text.contains("=== USERS ==="), text);
         assertTrue(text.contains("[USER:APPLICANT]"), text);
-        assertTrue(text.contains("username = Royeks"), text);
-        assertTrue(text.contains("fullName = Mariano Quezon III"), text);
+        // Keys are padded so '=' forms a column; collapse whitespace for these checks.
+        String compact = text.replaceAll("\\s+", " ");
+        assertTrue(compact.contains("username = Royeks"), compact);
+        assertTrue(compact.contains("fullName = Mariano Quezon III"), compact);
         assertTrue(text.contains("[APPLICATION]"), text);
-        assertTrue(text.contains("status = PENDING"), text);
-        assertTrue(text.contains("reviewerUserId = -"), text);
+        assertTrue(compact.contains("status = PENDING"), compact);
+        assertTrue(compact.contains("reviewerUserId = -"), compact);
         assertTrue(text.contains("  [PAYMENT]"), text);
-        assertTrue(text.contains("  referenceNo = DTI-PAY-TEST"), text);
+        assertTrue(compact.contains("referenceNo = DTI-PAY-TEST"), compact);
         assertFalse(text.contains("USER|APPLICANT"), "old pipe format should be gone after save:\n" + text);
 
         // Reload v2: login still works and special characters round-trip exactly.
@@ -103,7 +105,7 @@ class DataStoreTextFormatTest {
 
         store.save();
         String text = Files.readString(file, StandardCharsets.UTF_8);
-        assertTrue(text.contains("residentialAddress = \\-"), text);
+        assertTrue(text.replaceAll("\\s+", " ").contains("residentialAddress = \\-"), text);
 
         DataStore reopened = new DataStore(file);
         Applicant reloaded = (Applicant) reopened.getDatabase().getUsers().get(0);
