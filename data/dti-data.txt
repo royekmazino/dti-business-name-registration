@@ -1,0 +1,53 @@
+DTI-DATA-v2
+
+=== USERS ===
+[USER:STAFF]
+userId = USR-2247FA7E
+username = dti_staff
+passwordSalt = t/Ws6r5aFyzJAeBpdSC1cA==
+passwordHash = tuB/G1IuyiuHK7CbBXDkPF6ZgQfyXd2waMLrITyuTWY=
+employeeId = DTI-STAFF-001
+position = Business Name Registration Staff
+
+[USER:APPLICANT]
+userId = USR-3C93D31D
+username = Royeks
+passwordSalt = kpzFQGUk0K3kKQj+6IijLQ==
+passwordHash = VIYNjY8k8zILZqaAUnn+UsuHEynIzuwMM59YUCT8hJI=
+fullName = Mariano Quezon III
+residentialAddress = Prk. Nangka-A, Brgy. San Miguel, Digos City, Davao Del Sur
+birthDate = 2005-12-23
+citizenship = Filipino
+tin = 123-456-7890
+
+=== APPLICATIONS ===
+[APPLICATION]
+applicationId = APP-4EAB44CE
+applicantUserId = USR-3C93D31D
+businessKind = SOLE_PROPRIETORSHIP
+businessAddress = Prk. Nangka-A, San Miguel, Digos City, Davao Del Sur
+businessActivity = Sari Sari Store
+territorialScope = CITY_OR_MUNICIPALITY
+dateSubmitted = 2026-12-13
+status = PENDING
+reviewerUserId = -
+rejectionReason = -
+dateDecided = -
+registeredBusinessName = -
+proposedNameCount = 3
+proposedName1 = Royeks Gwapo
+proposedName2 = Royeks Store
+proposedName3 = Royeks Tindahan
+  [PAYMENT]
+  paymentId = PAY-E4C5A8D7
+  applicationId = APP-4EAB44CE
+  purpose = INITIAL_REGISTRATION
+  baseFee = 500.0
+  lateFee = 0.0
+  method = SIMULATED_CARD
+  paymentDate = 2026-12-13
+  referenceNo = DTI-PAY-D85538E3
+  paid = true
+  [/PAYMENT]
+[/APPLICATION]
+
