@@ -49,7 +49,10 @@ public class StepIndicator extends HBox {
             if (i < labels.size() - 1) {
                 Region line = new Region();
                 line.getStyleClass().addAll("step-line", done ? "step-done" : "step-todo-line");
-                line.setPrefHeight(2);
+                // Cap the height: otherwise HBox stretches the connector into a tall block.
+                line.setMinHeight(3);
+                line.setMaxHeight(3);
+                line.setPrefHeight(3);
                 HBox.setHgrow(line, Priority.ALWAYS);
                 getChildren().add(line);
             }

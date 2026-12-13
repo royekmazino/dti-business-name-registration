@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -33,24 +34,41 @@ public class MainLayout extends BorderPane {
     public MainLayout(MainApp app, User user, String activeKey, Node content) {
         getStyleClass().add("app-root");
 
-        // ----- Sidebar -----
-        VBox sidebar = new VBox(8);
+        // ----- Sidebar (official logo, user card, menu) -----
+        VBox sidebar = new VBox(10);
         sidebar.getStyleClass().add("sidebar");
-        sidebar.setPadding(new Insets(18, 14, 18, 14));
+        sidebar.setPadding(new Insets(20, 16, 18, 16));
 
-        Label appTitle = new Label("DTI Business Name\nRegistration System");
+        Label agency = new Label("DEPARTMENT OF TRADE AND INDUSTRY");
+        agency.getStyleClass().add("sidebar-agency");
+        agency.setWrapText(true);
+
+        Label appTitle = new Label("Business Name\nRegistration System");
         appTitle.getStyleClass().add("sidebar-title");
         appTitle.setWrapText(true);
+
+        String initials = user.getUsername().length() >= 2
+                ? user.getUsername().substring(0, 2).toUpperCase()
+                : user.getUsername().toUpperCase();
+        Label avatar = new Label(initials);
+        avatar.getStyleClass().add("user-avatar");
+        avatar.setAlignment(javafx.geometry.Pos.CENTER);
 
         Label userName = new Label(user.getUsername());
         userName.getStyleClass().add("sidebar-user-name");
         Label userRole = new Label(user.getRoleLabel());
         userRole.getStyleClass().add("sidebar-user-role");
-        VBox userBox = new VBox(2, userName, userRole);
+        VBox userTexts = new VBox(2, userName, userRole);
+        HBox userBox = new HBox(10, avatar, userTexts);
         userBox.getStyleClass().add("sidebar-user-box");
-        userBox.setPadding(new Insets(10));
+        userBox.setPadding(new Insets(12));
+        userBox.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 
-        sidebar.getChildren().addAll(appTitle, userBox, new Separator());
+        Label menuLabel = new Label("MENU");
+        menuLabel.getStyleClass().add("sidebar-section-label");
+
+        sidebar.getChildren().addAll(
+                UiHelper.logoPlate(205), agency, appTitle, userBox, new Separator(), menuLabel);
 
         if (user instanceof Applicant applicant) {
             sidebar.getChildren().addAll(
@@ -67,6 +85,10 @@ public class MainLayout extends BorderPane {
         VBox.setVgrow(spacer, Priority.ALWAYS);
         sidebar.getChildren().add(spacer);
 
+        Label modeNote = new Label(app.getConnectionDescription());
+        modeNote.getStyleClass().add("sidebar-note");
+        modeNote.setWrapText(true);
+
         Label demoNote = new Label("Coursework demo\nSimulated payments only");
         demoNote.getStyleClass().add("sidebar-note");
         demoNote.setWrapText(true);
@@ -81,14 +103,21 @@ public class MainLayout extends BorderPane {
                 app.showLogin();
             }
         });
-        sidebar.getChildren().addAll(demoNote, logoutButton);
+        sidebar.getChildren().addAll(modeNote, demoNote, logoutButton);
         setLeft(sidebar);
 
         // ----- Content (scrolls when the window is small, stretches when large) -----
+        Region topAccent = new Region();
+        topAccent.getStyleClass().add("app-top-accent");
+        topAccent.setPrefHeight(6);
+
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("content-scroll");
-        setCenter(scroll);
+
+        VBox centerBox = new VBox(topAccent, scroll);
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+        setCenter(centerBox);
     }
 
     private Button navButton(MainApp app, String label, String activeKey, Runnable action) {

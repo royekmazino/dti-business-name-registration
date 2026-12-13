@@ -11,33 +11,79 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Callback;
 
 import java.time.LocalDate;
 
 /**
- * Applicant registration screen (Phase 4).
+ * Applicant registration screen — now with the same DTI brand panel as the
+ * redesigned login screen, so the auth flow looks like one portal.
  *
- * <p>Collects the login details (username/password — the password is hashed
- * by AuthService, never stored in plain text) PLUS the owner's personal
- * information the DTI form requires: full name, address, date of birth,
- * citizenship, and TIN. The "at least 18" rule is enforced when FILING an
- * application (ApplicationService), not here.</p>
+ * <p>Collects login details (password is hashed by AuthService, never stored
+ * in plain text) plus the owner's personal information: full name, address,
+ * date of birth, citizenship, TIN. The "at least 18" rule is enforced when
+ * FILING an application, not here.</p>
  */
-public class RegisterView extends VBox {
+public class RegisterView extends HBox {
 
     public RegisterView(MainApp app) {
-        getStyleClass().add("auth-screen");
-        setAlignment(Pos.CENTER);
-        setPadding(new Insets(24));
+        getStyleClass().add("login-root");
 
-        Label title = new Label("Create your applicant account");
-        title.getStyleClass().add("auth-title");
-
-        Label subtitle = new Label("Your personal information below is used for your business name application.");
-        subtitle.getStyleClass().add("auth-subtitle");
+        // ----- Slim brand panel (matches login) -----
+        Label agency = new Label("REPUBLIC OF THE PHILIPPINES");
+        agency.getStyleClass().add("brand-agency");
+        Label deptTitle = new Label("Department of Trade\nand Industry");
+        deptTitle.getStyleClass().add("brand-title");
+        deptTitle.setWrapText(true);
+        Region divider = new Region();
+        divider.getStyleClass().add("brand-divider");
+        divider.setPrefWidth(72);
+        divider.setPrefHeight(4);
+        Label systemTitle = new Label("Business Name\nRegistration System");
+        systemTitle.getStyleClass().add("brand-system");
+        systemTitle.setWrapText(true);
+        Label subtitle = new Label("Create your applicant account to register a sole proprietorship business name with the DTI.");
+        subtitle.getStyleClass().add("brand-subtitle");
         subtitle.setWrapText(true);
+
+        Region spacer = new Region();
+        VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        Label noteTitle = new Label("Your information is safe");
+        noteTitle.getStyleClass().add("brand-note-title");
+        Label noteText = new Label("Passwords are stored only as salted hashes. "
+                + "Your personal information is used for your business name application.");
+        noteText.getStyleClass().add("brand-note-text");
+        noteText.setWrapText(true);
+        // Plain VBox (not UiHelper.card) so the translucent brand-note-box style is not overridden.
+        VBox noteBox = new VBox(6, noteTitle, noteText);
+        noteBox.getStyleClass().add("brand-note-box");
+        noteBox.setPadding(new Insets(14));
+
+        VBox brandContent = new VBox(13, UiHelper.logoPlate(250), agency, deptTitle, divider,
+                systemTitle, subtitle, spacer, noteBox);
+        brandContent.setPadding(new Insets(34, 30, 28, 30));
+        StackPane brandPanel = new StackPane(brandContent);
+        brandPanel.getStyleClass().add("brand-panel");
+        brandPanel.setPrefWidth(350);
+        brandPanel.setMinWidth(320);
+        StackPane.setAlignment(brandContent, Pos.CENTER_LEFT);
+
+        // ----- Registration form -----
+        Label title = new Label("Create your applicant account");
+        title.getStyleClass().add("page-title");
+        Label formSub = new Label("Your personal information below is used for your business name application.");
+        formSub.getStyleClass().add("page-subtitle");
+        formSub.setWrapText(true);
+        Region accent = new Region();
+        accent.getStyleClass().add("title-accent");
+        accent.setPrefWidth(72);
+        accent.setPrefHeight(4);
 
         TextField fullNameField = UiHelper.textField("e.g. Maria Clara Dela Cruz");
         TextField usernameField = UiHelper.textField("Choose a username");
@@ -51,7 +97,6 @@ public class RegisterView extends VBox {
         TextField citizenshipField = UiHelper.textField("e.g. Filipino");
         TextField tinField = UiHelper.textField("Tax Identification Number");
 
-        // Friendlier UX: disable future dates in the picker.
         Callback<DatePicker, DateCell> dayCellFactory = picker -> new DateCell() {
             @Override
             public void updateItem(LocalDate item, boolean empty) {
@@ -68,7 +113,6 @@ public class RegisterView extends VBox {
         Button registerButton = UiHelper.primaryButton("Register");
         registerButton.setMaxWidth(Double.MAX_VALUE);
         registerButton.setOnAction(e -> {
-            // Cheap checks here (friendly, inline); the real rules live in AuthService.
             if (isBlank(fullNameField) || isBlank(usernameField) || isBlank(addressField)
                     || isBlank(citizenshipField) || isBlank(tinField)
                     || passwordField.getText() == null || passwordField.getText().isEmpty()
@@ -85,8 +129,7 @@ public class RegisterView extends VBox {
                         usernameField.getText(), passwordField.getText(),
                         fullNameField.getText(), addressField.getText(),
                         birthDatePicker.getValue(), citizenshipField.getText(), tinField.getText());
-                UiHelper.showInfo("Account created",
-                        "Your applicant account has been created. Please log in.");
+                UiHelper.showInfo("Account created", "Your applicant account has been created. Please log in.");
                 app.showLogin();
             } catch (ValidationException | IllegalArgumentException ex) {
                 errorLabel.setText(ex.getMessage());
@@ -117,16 +160,19 @@ public class RegisterView extends VBox {
                 errorLabel,
                 registerButton,
                 backButton);
-        card.getStyleClass().add("auth-card");
-        card.setMaxWidth(500);
+        card.setPrefWidth(560);
+        card.setMaxWidth(560);
 
-        ScrollPane scroll = new ScrollPane(card);
+        VBox formContent = new VBox(14, title, accent, formSub, card);
+        formContent.setAlignment(Pos.TOP_CENTER);
+        formContent.setPadding(new Insets(32, 28, 28, 28));
+
+        ScrollPane scroll = new ScrollPane(formContent);
         scroll.setFitToWidth(true);
-        scroll.setMaxWidth(520);
-        scroll.getStyleClass().add("auth-scroll");
+        scroll.getStyleClass().addAll("login-scroll", "login-form-panel");
+        HBox.setHgrow(scroll, Priority.ALWAYS);
 
-        getChildren().addAll(title, subtitle, scroll);
-        setSpacing(12);
+        getChildren().addAll(brandPanel, scroll);
     }
 
     private static boolean isBlank(TextField field) {

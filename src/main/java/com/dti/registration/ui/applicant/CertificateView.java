@@ -69,7 +69,7 @@ public class CertificateView extends VBox {
         note.getStyleClass().add("hint-text");
         note.setWrapText(true);
 
-        VBox certificateCard = new VBox(12, agency, certTitle, certNo, body, note);
+        VBox certificateCard = new VBox(12, UiHelper.logoPlate(270), agency, certTitle, certNo, body, note);
         certificateCard.getStyleClass().add("certificate-card");
         certificateCard.setAlignment(Pos.CENTER);
         certificateCard.setPadding(new javafx.geometry.Insets(32));

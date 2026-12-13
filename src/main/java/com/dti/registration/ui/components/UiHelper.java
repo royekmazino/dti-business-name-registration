@@ -8,6 +8,10 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.Locale;
@@ -124,11 +128,15 @@ public final class UiHelper {
         return card;
     }
 
-    /** Standard page heading block: title + optional subtitle. */
+    /** Standard page heading block: title + gold accent bar + optional subtitle. */
     public static VBox pageHeader(String title, String subtitle) {
         Label titleLabel = new Label(title);
         titleLabel.getStyleClass().add("page-title");
-        VBox header = new VBox(4, titleLabel);
+        Region accent = new Region();
+        accent.getStyleClass().add("title-accent");
+        accent.setPrefWidth(72);
+        accent.setPrefHeight(4);
+        VBox header = new VBox(6, titleLabel, accent);
         if (subtitle != null && !subtitle.isBlank()) {
             Label subtitleLabel = new Label(subtitle);
             subtitleLabel.getStyleClass().add("page-subtitle");
@@ -136,5 +144,29 @@ public final class UiHelper {
             header.getChildren().add(subtitleLabel);
         }
         return header;
+    }
+
+    /**
+     * The official DTI logo (from dti.gov.ph) on a white rounded plate,
+     * used on the login brand panel, the sidebar, and the certificate.
+     *
+     * @param width display width in pixels (height follows the image ratio)
+     * @return the plate, or a simple "DTI" text plate if the image is missing
+     */
+    public static StackPane logoPlate(double width) {
+        StackPane plate = new StackPane();
+        plate.getStyleClass().add("brand-logo-plate");
+        java.net.URL url = UiHelper.class.getResource("/images/dti-logo.png");
+        if (url != null) {
+            Image image = new Image(url.toExternalForm(), width, 0, true, true);
+            ImageView view = new ImageView(image);
+            view.setSmooth(true);
+            plate.getChildren().add(view);
+        } else {
+            Label fallback = new Label("DTI");
+            fallback.getStyleClass().add("logo-fallback-text");
+            plate.getChildren().add(fallback);
+        }
+        return plate;
     }
 }

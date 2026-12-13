@@ -60,7 +60,13 @@ public class ApplicantDashboardView extends VBox {
 
     private VBox statCard(String label, long value) {
         Label valueLabel = new Label(String.valueOf(value));
-        valueLabel.getStyleClass().add("stat-value");
+        String variant = switch (label) {
+            case "Pending" -> "stat-value-amber";
+            case "Approved" -> "stat-value-green";
+            case "Rejected" -> "stat-value-red";
+            default -> "stat-value-blue";
+        };
+        valueLabel.getStyleClass().addAll("stat-value", variant);
         Label labelLabel = new Label(label);
         labelLabel.getStyleClass().add("stat-label");
         VBox card = UiHelper.card(valueLabel, labelLabel);
