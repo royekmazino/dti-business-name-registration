@@ -1,10 +1,11 @@
 # Build output
 target/
 
-# Serialized local data (created at runtime) - never commit real data files
+# Local runtime data (created at runtime) - never commit real data files
 src/main/resources/data/*.ser
 data/*.ser
 *.ser
+data/dti-data.txt
 
 # IDE / OS files
 .vscode/*
