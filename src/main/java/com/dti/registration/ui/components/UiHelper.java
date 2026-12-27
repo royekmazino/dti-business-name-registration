@@ -10,6 +10,11 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.BackgroundImage;
+import javafx.scene.layout.BackgroundPosition;
+import javafx.scene.layout.BackgroundRepeat;
+import javafx.scene.layout.BackgroundSize;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -176,6 +181,22 @@ public final class UiHelper {
             header.getChildren().add(subtitleLabel);
         }
         return header;
+    }
+
+    /**
+     * Sets a classpath image as a cover-filling background (scales with the
+     * window, crops overflow). Falls back to a blue gradient if the image is missing.
+     */
+    public static void applyCoverBackground(Region region, String resourcePath) {
+        java.net.URL url = UiHelper.class.getResource(resourcePath);
+        if (url == null) {
+            region.setStyle("-fx-background-color: linear-gradient(to bottom right, #062d52, #0e6ba8);");
+            return;
+        }
+        Image image = new Image(url.toExternalForm());
+        BackgroundSize cover = new BackgroundSize(1.0, 1.0, true, true, false, true);
+        region.setBackground(new Background(new BackgroundImage(image,
+                BackgroundRepeat.NO_REPEAT, BackgroundRepeat.NO_REPEAT, BackgroundPosition.CENTER, cover)));
     }
 
     /**

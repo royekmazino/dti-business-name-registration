@@ -47,3 +47,7 @@ Docs: `docs/PHASE1_DESIGN.md` (final design + fixes vs. the PDF UML) ·
 `docs/PHASE2_MODEL.md` · `docs/PHASE3_SERVICES.md` · `docs/NETWORKING.md` (two-device setup) ·
 `docs/NETBEANS.md` (NetBeans + code-controlled IP) ·
 `docs/FINAL_GUIDE.md` (how to run, manual test script, where each OOP concept lives).
+
+## Credits
+- Official DTI logo: Department of Trade and Industry Philippines website (dti.gov.ph), used for this coursework demo.
+- Login background: "Stunning Makati City Skyline at Night" by Busalpa Ernest, Pexels (free license) — bundled locally as `src/main/resources/images/login-bg.jpg`.

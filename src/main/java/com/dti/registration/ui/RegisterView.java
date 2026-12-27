@@ -11,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -23,63 +24,41 @@ import javafx.util.Callback;
 import java.time.LocalDate;
 
 /**
- * Applicant registration screen — two-column landscape form with the same
- * slim DTI brand panel as the login screen.
+ * Applicant registration screen using the same full-bleed photo backdrop,
+ * top bar, and centered white card style as the login screen.
  */
-public class RegisterView extends HBox {
+public class RegisterView extends StackPane {
 
     public RegisterView(MainApp app) {
-        getStyleClass().add("login-root");
+        getStyleClass().add("auth-root");
+        UiHelper.applyCoverBackground(this, "/images/login-bg.jpg");
 
-        // ----- Slim brand panel (matches login) -----
-        VBox brandContent = new VBox(12);
-        brandContent.setPadding(new Insets(38, 28, 30, 30));
-        brandContent.setAlignment(Pos.TOP_LEFT);
-
-        Label agency = new Label("REPUBLIC OF THE PHILIPPINES");
-        agency.getStyleClass().add("brand-agency");
-        Label deptTitle = new Label("Department of Trade\nand Industry");
-        deptTitle.getStyleClass().add("brand-title");
-        deptTitle.setWrapText(true);
-
-        Region divider = new Region();
-        divider.getStyleClass().add("brand-divider");
-        divider.setPrefWidth(68);
-        divider.setPrefHeight(4);
-
-        Label systemTitle = new Label("Business Name\nRegistration");
-        systemTitle.getStyleClass().add("brand-system");
-        systemTitle.setWrapText(true);
-
-        Label subtitle = new Label("Create your applicant account.");
-        subtitle.getStyleClass().add("brand-subtitle");
-        subtitle.setWrapText(true);
+        // ----- Top bar (logo + navigation) -----
+        Label brandTitle = new Label("Business Name Registration");
+        brandTitle.getStyleClass().add("landing-brand-title");
+        HBox brand = new HBox(12, UiHelper.logoPlate(165), brandTitle);
+        brand.setAlignment(Pos.CENTER_LEFT);
 
         Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Label noteText = new Label("Passwords are stored as salted hashes.");
-        noteText.getStyleClass().add("brand-note-text");
-        noteText.setWrapText(true);
+        Button homeButton = new Button("Home");
+        homeButton.getStyleClass().add("landing-nav-link");
+        homeButton.setOnAction(e -> app.showLogin());
 
-        brandContent.getChildren().addAll(
-                UiHelper.logoPlate(225), agency, deptTitle, divider, systemTitle, subtitle, spacer, noteText);
+        Button loginButton = new Button("Log in");
+        loginButton.getStyleClass().add("landing-cta");
+        loginButton.setOnAction(e -> app.showLogin());
 
-        StackPane brandPanel = new StackPane(brandContent);
-        brandPanel.getStyleClass().add("brand-panel");
-        brandPanel.setPrefWidth(310);
-        brandPanel.setMinWidth(290);
-        StackPane.setAlignment(brandContent, Pos.TOP_LEFT);
+        HBox topBar = new HBox(10, brand, spacer, homeButton, loginButton);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setPadding(new Insets(22, 30, 0, 30));
 
         // ----- Registration form -----
-        Label title = new Label("Create your applicant account");
-        title.getStyleClass().add("page-title");
+        Label title = new Label("Create applicant account");
+        title.getStyleClass().add("landing-card-title");
         Label formSub = new Label("Used for your business name application.");
-        formSub.getStyleClass().add("page-subtitle");
-        Region accent = new Region();
-        accent.getStyleClass().add("title-accent");
-        accent.setPrefWidth(72);
-        accent.setPrefHeight(4);
+        formSub.getStyleClass().add("landing-card-subtitle");
 
         TextField fullNameField = UiHelper.textField("e.g. Maria Clara Dela Cruz");
         TextField usernameField = UiHelper.textField("Choose a username");
@@ -177,25 +156,28 @@ public class RegisterView extends HBox {
         HBox buttons = new HBox(10, backButton, registerButton);
         HBox.setHgrow(registerButton, Priority.ALWAYS);
 
-        VBox card = UiHelper.card(
-                UiHelper.cardTitle("Applicant registration"),
-                modeNote,
-                grid,
-                errorLabel,
-                buttons);
+        VBox card = new VBox(12, title, formSub, modeNote, grid, errorLabel, buttons);
+        card.getStyleClass().addAll("card", "landing-card");
+        card.setPadding(new Insets(24, 28, 24, 28));
         card.setPrefWidth(820);
         card.setMaxWidth(820);
 
-        VBox formContent = new VBox(12, title, accent, formSub, card);
-        formContent.setAlignment(Pos.TOP_CENTER);
-        formContent.setPadding(new Insets(28, 24, 24, 24));
+        StackPane cardWrap = new StackPane(card);
+        cardWrap.setPadding(new Insets(10, 24, 24, 24));
+        StackPane.setAlignment(card, Pos.TOP_CENTER);
 
-        ScrollPane scroll = new ScrollPane(formContent);
+        ScrollPane scroll = new ScrollPane(cardWrap);
         scroll.setFitToWidth(true);
-        scroll.getStyleClass().addAll("login-scroll", "login-form-panel");
-        HBox.setHgrow(scroll, Priority.ALWAYS);
+        scroll.getStyleClass().add("landing-scroll");
 
-        getChildren().addAll(brandPanel, scroll);
+        Region overlay = new Region();
+        overlay.getStyleClass().add("auth-overlay");
+
+        BorderPane layout = new BorderPane();
+        layout.setTop(topBar);
+        layout.setCenter(scroll);
+
+        getChildren().addAll(overlay, layout);
     }
 
     private static VBox fieldBox(String label, javafx.scene.Node control) {

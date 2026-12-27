@@ -13,8 +13,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -22,11 +22,11 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * Login screen — a clean DTI portal page: branded left panel with the
- * official logo, and the login card on the right. Connection status stays
- * visible in one compact row; the IP/port controls open only when needed.
+ * Full-bleed photo login screen: Makati skyline background with a dark DTI
+ * overlay, slim top bar (logo + navigation), and a centered white login card.
+ * Connection status/IP controls stay available in a compact row inside the card.
  */
-public class LoginView extends HBox {
+public class LoginView extends StackPane {
 
     private static final String MODE_LOCAL = "Single-device (local)";
     private static final String MODE_SERVER = "Connect to server (network)";
@@ -43,50 +43,10 @@ public class LoginView extends HBox {
 
     public LoginView(MainApp app) {
         this.app = app;
-        getStyleClass().add("login-root");
+        getStyleClass().add("auth-root");
+        UiHelper.applyCoverBackground(this, "/images/login-bg.jpg");
 
-        // ================= Left brand panel (calm, short copy) =================
-        VBox brandContent = new VBox(12);
-        brandContent.setPadding(new Insets(40, 36, 32, 36));
-        brandContent.setAlignment(Pos.TOP_LEFT);
-
-        Label agency = new Label("REPUBLIC OF THE PHILIPPINES");
-        agency.getStyleClass().add("brand-agency");
-
-        Label deptTitle = new Label("Department of Trade\nand Industry");
-        deptTitle.getStyleClass().add("brand-title");
-        deptTitle.setWrapText(true);
-
-        Region divider = new Region();
-        divider.getStyleClass().add("brand-divider");
-        divider.setPrefWidth(72);
-        divider.setPrefHeight(4);
-
-        Label systemTitle = new Label("Business Name\nRegistration");
-        systemTitle.getStyleClass().add("brand-system");
-        systemTitle.setWrapText(true);
-
-        Label brandSubtitle = new Label("Register your sole proprietorship with the DTI.");
-        brandSubtitle.getStyleClass().add("brand-subtitle");
-        brandSubtitle.setWrapText(true);
-
-        Region spacer = new Region();
-        VBox.setVgrow(spacer, Priority.ALWAYS);
-
-        Label demoNote = new Label("Coursework demo · Simulated payments only");
-        demoNote.getStyleClass().add("brand-note-text");
-        demoNote.setWrapText(true);
-
-        brandContent.getChildren().addAll(
-                UiHelper.logoPlate(290), agency, deptTitle, divider, systemTitle, brandSubtitle, spacer, demoNote);
-
-        StackPane brandPanel = new StackPane(brandContent);
-        brandPanel.getStyleClass().add("brand-panel");
-        brandPanel.setPrefWidth(420);
-        brandPanel.setMinWidth(380);
-        StackPane.setAlignment(brandContent, Pos.TOP_LEFT);
-
-        // ================= Right form panel =================
+        // ----- Connection controls (same behaviour as before, compact) -----
         modeCombo.getItems().addAll(MODE_LOCAL, MODE_SERVER);
         boolean serverModeStart = app.isRemoteConnected()
                 || (NetworkSettings.AUTO_CONNECT && app.getStartupConnectionError() != null);
@@ -122,24 +82,20 @@ public class LoginView extends HBox {
         connectionDetails.setSpacing(10);
 
         connectionToggle.setOnAction(e -> setConnectionDetailsVisible(!connectionDetails.isVisible()));
+        connectionStatus.setWrapText(true);
+        connectionStatus.setMaxWidth(Double.MAX_VALUE);
         HBox connectionBar = new HBox(10, connectionStatus, connectionToggle);
         connectionBar.setAlignment(Pos.CENTER_LEFT);
         connectionBar.getStyleClass().add("connection-bar");
         HBox.setHgrow(connectionStatus, Priority.ALWAYS);
-        connectionStatus.setWrapText(true);
 
-        VBox connectionCard = UiHelper.card(
-                UiHelper.cardTitle("Connection"),
-                connectionBar,
-                connectionDetails);
-        connectionCard.setPrefWidth(460);
-        connectionCard.setMaxWidth(460);
+        // ----- Login card -----
+        Label title = new Label("Welcome back");
+        title.getStyleClass().add("landing-card-title");
+        Label subtitle = new Label("Sign in to manage your business name registration.");
+        subtitle.getStyleClass().add("landing-card-subtitle");
+        subtitle.setWrapText(true);
 
-        // Show the IP/port fields only when the user needs them (or auto-connect failed).
-        setConnectionDetailsVisible(app.getStartupConnectionError() != null && !app.isRemoteConnected());
-        updateConnectionUi();
-
-        // ================= Login card =================
         TextField usernameField = UiHelper.textField("Username");
         PasswordField passwordField = UiHelper.passwordField("Password");
         usernameField.setMaxWidth(Double.MAX_VALUE);
@@ -151,8 +107,7 @@ public class LoginView extends HBox {
 
         Runnable doLogin = () -> {
             if (serverModeSelected() && !app.isRemoteConnected()) {
-                UiHelper.showError("Not connected",
-                        "Connect to the server first, or switch to local mode.");
+                UiHelper.showError("Not connected", "Connect to the server first, or switch to local mode.");
                 return;
             }
             try {
@@ -170,46 +125,89 @@ public class LoginView extends HBox {
         loginButton.setOnAction(e -> doLogin.run());
         passwordField.setOnAction(e -> doLogin.run());
 
-        Button registerButton = UiHelper.secondaryButton("Create applicant account");
-        registerButton.setMaxWidth(Double.MAX_VALUE);
-        registerButton.setOnAction(e -> {
-            if (serverModeSelected() && !app.isRemoteConnected()) {
-                UiHelper.showError("Not connected",
-                        "Connect to the server first, or switch to local mode.");
-                return;
-            }
-            app.showRegister();
-        });
+        Label newApplicant = new Label("New applicant?");
+        newApplicant.getStyleClass().add("hint-text");
+        Button createLink = new Button("Create an account");
+        createLink.getStyleClass().add("link-button");
+        createLink.setOnAction(e -> openRegister());
+        HBox registerRow = new HBox(4, newApplicant, createLink);
+        registerRow.setAlignment(Pos.CENTER_LEFT);
 
         Label sampleStaff = new Label("Demo admin:  "
                 + AuthService.SAMPLE_STAFF_USERNAME + " / " + AuthService.SAMPLE_STAFF_PASSWORD);
         sampleStaff.getStyleClass().add("demo-note");
         sampleStaff.setMaxWidth(Double.MAX_VALUE);
 
-        VBox loginCard = UiHelper.card(
-                UiHelper.cardTitle("Log in to your account"),
+        VBox card = new VBox(12,
+                title,
+                subtitle,
                 UiHelper.labelledField("Username", usernameField),
                 UiHelper.labelledField("Password", passwordField),
                 loginButton,
-                registerButton,
+                registerRow,
+                connectionBar,
+                connectionDetails,
                 sampleStaff);
-        loginCard.setPrefWidth(460);
-        loginCard.setMaxWidth(460);
+        card.getStyleClass().addAll("card", "landing-card");
+        card.setPadding(new Insets(26, 26, 22, 26));
+        card.setMaxWidth(440);
+        card.setPrefWidth(440);
+        card.setMaxHeight(Region.USE_PREF_SIZE);
 
-        Label footer = new Label("Department of Trade and Industry  ·  Business Name Registration System");
-        footer.getStyleClass().add("hint-text");
-        footer.setAlignment(Pos.CENTER);
+        StackPane cardWrap = new StackPane(card);
+        cardWrap.setPadding(new Insets(6, 20, 18, 20));
+        StackPane.setAlignment(card, Pos.CENTER);
 
-        VBox formContent = new VBox(16, connectionCard, loginCard, footer);
-        formContent.setAlignment(Pos.TOP_CENTER);
-        formContent.setPadding(new Insets(48, 28, 28, 28));
+        // ----- Overlay + layout -----
+        Region overlay = new Region();
+        overlay.getStyleClass().add("auth-overlay");
 
-        ScrollPane scroll = new ScrollPane(formContent);
-        scroll.setFitToWidth(true);
-        scroll.getStyleClass().addAll("login-scroll", "login-form-panel");
-        HBox.setHgrow(scroll, Priority.ALWAYS);
+        Label footer = new Label("Coursework demo  ·  Simulated payments only");
+        footer.getStyleClass().add("landing-footer");
+        HBox footerBox = new HBox(footer);
+        footerBox.setAlignment(Pos.CENTER);
+        footerBox.setPadding(new Insets(0, 0, 14, 0));
 
-        getChildren().addAll(brandPanel, scroll);
+        BorderPane layout = new BorderPane();
+        layout.setTop(buildTopBar());
+        layout.setCenter(cardWrap);
+        layout.setBottom(footerBox);
+
+        setConnectionDetailsVisible(app.getStartupConnectionError() != null && !app.isRemoteConnected());
+        updateConnectionUi();
+
+        getChildren().addAll(overlay, layout);
+    }
+
+    private HBox buildTopBar() {
+        Label brandTitle = new Label("Business Name Registration");
+        brandTitle.getStyleClass().add("landing-brand-title");
+        HBox brand = new HBox(12, UiHelper.logoPlate(165), brandTitle);
+        brand.setAlignment(Pos.CENTER_LEFT);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button homeButton = new Button("Home");
+        homeButton.getStyleClass().add("landing-nav-link");
+        homeButton.setOnAction(e -> app.showLogin());
+
+        Button createButton = new Button("Create account");
+        createButton.getStyleClass().add("landing-cta");
+        createButton.setOnAction(e -> openRegister());
+
+        HBox topBar = new HBox(10, brand, spacer, homeButton, createButton);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setPadding(new Insets(22, 30, 0, 30));
+        return topBar;
+    }
+
+    private void openRegister() {
+        if (serverModeSelected() && !app.isRemoteConnected()) {
+            UiHelper.showError("Not connected", "Connect to the server first, or switch to local mode.");
+            return;
+        }
+        app.showRegister();
     }
 
     private void setConnectionDetailsVisible(boolean visible) {
