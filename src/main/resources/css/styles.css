@@ -53,12 +53,6 @@
     -fx-text-fill: #083a6b;
 }
 
-.sidebar-agency {
-    -fx-text-fill: #f2c94c;
-    -fx-font-size: 11px;
-    -fx-font-weight: bold;
-}
-
 .sidebar-title {
     -fx-text-fill: #ffffff;
     -fx-font-size: 16px;
@@ -188,39 +182,6 @@
 .brand-divider {
     -fx-background-color: linear-gradient(to right, #f2c94c, #c9a227);
     -fx-background-radius: 2px;
-}
-
-.brand-feature-check {
-    -fx-background-color: #c9a227;
-    -fx-background-radius: 12px;
-    -fx-min-width: 24px;
-    -fx-min-height: 24px;
-    -fx-pref-width: 24px;
-    -fx-pref-height: 24px;
-    -fx-text-fill: #062d52;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-    -fx-alignment: center;
-}
-
-.brand-feature-text {
-    -fx-text-fill: #eaf3fd;
-    -fx-font-size: 13.5px;
-    -fx-line-spacing: 2px;
-}
-
-.brand-note-box {
-    -fx-background-color: rgba(255, 255, 255, 0.12);
-    -fx-background-radius: 12px;
-    -fx-border-color: rgba(242, 201, 76, 0.55);
-    -fx-border-width: 1px;
-    -fx-border-radius: 12px;
-}
-
-.brand-note-title {
-    -fx-text-fill: #f2c94c;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
 }
 
 .brand-note-text {
@@ -561,38 +522,6 @@
 .data-table .table-row-cell:selected {
     -fx-background-color: #cfe3f7;
     -fx-text-fill: #062d52;
-}
-
-/* ---------- Auth screens (shared with brand panel) ---------- */
-
-.auth-screen {
-    -fx-background-color: linear-gradient(to bottom, #083a6b 0%, #0b4f8c 45%, #eef3f8 45.2%, #eef3f8 100%);
-}
-
-.auth-title {
-    -fx-font-size: 26px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #ffffff;
-    -fx-alignment: center;
-}
-
-.auth-subtitle {
-    -fx-font-size: 13px;
-    -fx-text-fill: #d7e7f7;
-    -fx-alignment: center;
-}
-
-.auth-card {
-    -fx-effect: dropshadow(gaussian, rgba(8, 58, 107, 0.20), 16, 0.0, 0, 4);
-}
-
-.auth-scroll {
-    -fx-background-color: transparent;
-    -fx-border-width: 0px;
-}
-
-.auth-scroll > .viewport {
-    -fx-background-color: transparent;
 }
 
 /* ---------- Dashboard stats ---------- */

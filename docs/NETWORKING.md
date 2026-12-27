@@ -86,4 +86,4 @@ Classroom-LAN demo only: never forward this port to the internet.
   server-side role/ownership refusals, SEC redirect remotely, unreachable-server message.
 - Separate-process run: `ServerMain` process + independent client process completed the
   same flow over TCP (`REMOTE_SMOKE_ALL_OK`), and the GUI smoke test still passes in local mode.
-- Total suite now: **34 tests** (`mvn test`).
+- Total suite now: **36 tests** (`mvn test`).

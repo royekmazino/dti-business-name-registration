@@ -1,5 +1,9 @@
 # Phase 1 — Final Class Design, Folder Structure, and VS Code Setup
 
+> Historical note: this is the Phase 1 design record. File storage was later changed
+> from Java serialization to plain text (`data/dti-data.txt`, BufferedWriter/BufferedReader) —
+> see `docs/NETWORKING.md` and `docs/PHASE3_SERVICES.md` for the current storage details.
+
 System: **DTI Business Name Registration System** (course project)
 Stack: Java 25, JavaFX 21 (code-built UI, no FXML), Maven, Java serialization to a local file (no database).
 

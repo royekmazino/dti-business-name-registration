@@ -1,7 +1,7 @@
 # Final Guide — DTI Business Name Registration System
 
 Complete coursework system: JavaFX GUI (code-built, no FXML) + one external CSS file,
-model/service/data/ui packages, local Java-serialization storage (no database).
+model/service/data/ui/network packages, local plain-text file storage (BufferedWriter/BufferedReader, no database).
 
 ## 1. How to run
 
@@ -105,5 +105,5 @@ scope/activity, empty reviewer/payments/certificates on new applications, paymen
 
 - Password hashing is salted SHA-256 — teachable minimum; production uses bcrypt/Argon2.
 - Payments are simulated; staff seed password is for demo only.
-- Serialization file storage suits one machine/demo, not multi-user production (that's what databases are for).
+- Plain-text file storage suits one machine/demo, not multi-user production (that's what databases are for).
 - Renewal due-date behaviour on a fresh certificate is exercised by automated tests, not reachable by waiting 5 years in the demo.
