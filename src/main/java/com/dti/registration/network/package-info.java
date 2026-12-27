@@ -3,7 +3,7 @@
  *
  * <p>Architecture: one {@code DTIServer} process owns the central
  * {@code data/dti-data.ser} database file and runs the local services.
- * Applicant and DTI-admin (staff) devices run the JavaFX app in
+ * Applicant and DTI-admin (staff) devices run the Swing app in
  * <b>remote mode</b>: the {@code Remote*Service} classes send {@link Request}
  * objects over TCP (Java serialization on a {@code Socket}) and receive
  * {@link Response} objects. The server checks a per-login session token and

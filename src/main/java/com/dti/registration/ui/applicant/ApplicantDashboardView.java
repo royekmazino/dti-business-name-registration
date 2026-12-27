@@ -6,27 +6,31 @@ import com.dti.registration.model.ApplicationStatus;
 import com.dti.registration.ui.MainApp;
 import com.dti.registration.ui.components.StatusBadge;
 import com.dti.registration.ui.components.UiHelper;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
 
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.GridLayout;
 import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Applicant home screen: greeting, application counts, quick actions,
- * recent applications, and a compact account summary in a landscape
- * two-column layout.
+ * Applicant home screen: plain header, four count boxes, recent applications
+ * on the left, and quick actions + account summary on the right.
  */
-public class ApplicantDashboardView extends VBox {
+public class ApplicantDashboardView extends JPanel {
 
     public ApplicantDashboardView(MainApp app, Applicant applicant) {
-        setSpacing(16);
-        setPadding(new Insets(22, 24, 24, 24));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(UiHelper.BG);
+        setBorder(BorderFactory.createEmptyBorder(14, 16, 16, 16));
 
         List<Application> applications = app.getApplicationService().getApplicationsForApplicant(applicant);
         long pending = applications.stream().filter(a -> a.getStatus() == ApplicationStatus.PENDING).count();
@@ -37,109 +41,149 @@ public class ApplicantDashboardView extends VBox {
                         && a.getCurrentCertificate().isDueForRenewalOn(LocalDate.now()))
                 .count();
 
-        VBox recent = recentApplicationsCard(applications);
-        VBox right = new VBox(16, actionsCard(app, applicant, dueOrExpired), accountCard(applicant));
-        right.setPrefWidth(340);
-        right.setMinWidth(300);
-        HBox.setHgrow(recent, Priority.ALWAYS);
+        JPanel top = new JPanel();
+        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
+        top.setOpaque(false);
+        top.add(UiHelper.pageHeader("Welcome, " + applicant.getFullName(),
+                "Manage your business name registrations."));
+        top.add(Box.createVerticalStrut(10));
+        top.add(statsRow(applications.size(), pending, approved, rejected));
+        add(top, BorderLayout.NORTH);
 
-        HBox columns = new HBox(16, recent, right);
-        columns.setFillHeight(true);
+        JPanel columns = new JPanel(new BorderLayout(12, 0));
+        columns.setOpaque(false);
+        columns.add(recentApplicationsCard(applications), BorderLayout.CENTER);
 
-        getChildren().addAll(
-                UiHelper.pageHeader("Welcome, " + applicant.getFullName(),
-                        "Manage your business name registrations."),
-                statsRow(applications.size(), pending, approved, rejected),
-                columns);
+        JPanel right = new JPanel();
+        right.setLayout(new BoxLayout(right, BoxLayout.Y_AXIS));
+        right.setOpaque(false);
+        right.setPreferredSize(new Dimension(340, 400));
+        JPanel actions = actionsCard(app, applicant, dueOrExpired);
+        JPanel account = accountCard(applicant);
+        UiHelper.limitHeight(actions);
+        UiHelper.limitHeight(account);
+        right.add(actions);
+        right.add(Box.createVerticalStrut(12));
+        right.add(account);
+        right.add(Box.createVerticalGlue());
+        columns.add(right, BorderLayout.EAST);
+        add(columns, BorderLayout.CENTER);
     }
 
-    private HBox statsRow(long total, long pending, long approved, long rejected) {
-        HBox row = new HBox(12,
-                statCard("Total", total),
-                statCard("Pending", pending),
-                statCard("Approved", approved),
-                statCard("Rejected", rejected));
-        row.setFillHeight(true);
+    private JPanel statsRow(long total, long pending, long approved, long rejected) {
+        JPanel row = new JPanel(new GridLayout(1, 4, 12, 0));
+        row.setOpaque(false);
+        row.add(statCard("Total", total, UiHelper.ACCENT));
+        row.add(statCard("Pending", pending, UiHelper.WARNING));
+        row.add(statCard("Approved", approved, UiHelper.SUCCESS));
+        row.add(statCard("Rejected", rejected, UiHelper.ERROR));
+        row.setAlignmentX(Component.LEFT_ALIGNMENT);
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 78));
         return row;
     }
 
-    private VBox statCard(String label, long value) {
-        Label valueLabel = new Label(String.valueOf(value));
-        String variant = switch (label) {
-            case "Pending" -> "stat-value-amber";
-            case "Approved" -> "stat-value-green";
-            case "Rejected" -> "stat-value-red";
-            default -> "stat-value-blue";
-        };
-        valueLabel.getStyleClass().addAll("stat-value", variant);
-        Label labelLabel = new Label(label);
-        labelLabel.getStyleClass().add("stat-label");
-        VBox card = UiHelper.card(valueLabel, labelLabel);
-        HBox.setHgrow(card, Priority.ALWAYS);
+    private JPanel statCard(String label, long value, Color color) {
+        JLabel valueLabel = new JLabel(String.valueOf(value));
+        valueLabel.setFont(UiHelper.boldFont(22f));
+        valueLabel.setForeground(color);
+        valueLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel labelLabel = new JLabel(label);
+        labelLabel.setFont(UiHelper.baseFont().deriveFont(11f));
+        labelLabel.setForeground(UiHelper.MUTED);
+        labelLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(UiHelper.BG);
+        card.setBorder(UiHelper.etchedBorder());
+        card.add(valueLabel);
+        card.add(Box.createVerticalStrut(2));
+        card.add(labelLabel);
         return card;
     }
 
-    private VBox actionsCard(MainApp app, Applicant applicant, long dueOrExpired) {
-        Button newButton = UiHelper.primaryButton("New registration");
-        newButton.setMaxWidth(Double.MAX_VALUE);
-        newButton.setOnAction(e -> app.showBusinessTypeSelection(applicant));
+    private JPanel actionsCard(MainApp app, Applicant applicant, long dueOrExpired) {
+        JButton newButton = UiHelper.primaryButton("NEW REGISTRATION");
+        newButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        newButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        newButton.addActionListener(e -> app.showBusinessTypeSelection(applicant));
 
-        Button statusButton = UiHelper.secondaryButton("My applications");
-        statusButton.setOnAction(e -> app.showApplicationStatus(applicant));
+        JButton statusButton = UiHelper.secondaryButton("My applications");
+        statusButton.addActionListener(e -> app.showApplicationStatus(applicant));
+        JButton certButton = UiHelper.secondaryButton("My certificates");
+        certButton.addActionListener(e -> app.showCertificates(applicant));
 
-        Button certButton = UiHelper.secondaryButton("My certificates");
-        certButton.setOnAction(e -> app.showCertificates(applicant));
+        JPanel secondary = new JPanel(new GridLayout(1, 2, 8, 0));
+        secondary.setOpaque(false);
+        secondary.setAlignmentX(Component.LEFT_ALIGNMENT);
+        secondary.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        secondary.add(statusButton);
+        secondary.add(certButton);
 
-        HBox secondary = new HBox(8, statusButton, certButton);
-        HBox.setHgrow(statusButton, Priority.ALWAYS);
-        HBox.setHgrow(certButton, Priority.ALWAYS);
-        statusButton.setMaxWidth(Double.MAX_VALUE);
-        certButton.setMaxWidth(Double.MAX_VALUE);
-
-        VBox card = UiHelper.card(UiHelper.cardTitle("Quick actions"), newButton, secondary);
+        JPanel card = UiHelper.card(UiHelper.cardTitle("Quick actions"), newButton, secondary);
         if (dueOrExpired > 0) {
-            Label dueNote = new Label(dueOrExpired + " certificate(s) due for renewal");
-            dueNote.getStyleClass().add("warning-text");
-            dueNote.setWrapText(true);
-            card.getChildren().add(dueNote);
+            JLabel dueNote = new JLabel(dueOrExpired + " certificate(s) due for renewal");
+            dueNote.setFont(UiHelper.boldFont());
+            dueNote.setForeground(UiHelper.ERROR);
+            card.add(Box.createVerticalStrut(8));
+            card.add(dueNote);
         }
         return card;
     }
 
-    private VBox recentApplicationsCard(List<Application> applications) {
-        VBox card = UiHelper.card(UiHelper.cardTitle("Recent applications"));
+    private JPanel recentApplicationsCard(List<Application> applications) {
+        JPanel card = UiHelper.card(UiHelper.cardTitle("Recent applications"));
         if (applications.isEmpty()) {
-            Label empty = new Label("No applications yet.");
-            empty.getStyleClass().add("hint-text");
-            card.getChildren().add(empty);
+            JLabel empty = new JLabel("No applications yet.");
+            empty.setFont(UiHelper.baseFont());
+            empty.setForeground(UiHelper.MUTED);
+            card.add(Box.createVerticalStrut(8));
+            card.add(empty);
             return card;
         }
-        applications.stream().limit(4).forEach(application -> {
-            Label names = new Label(String.join(" · ", application.getProposedNames()));
-            names.getStyleClass().add("info-value");
-            Label meta = new Label(application.getDateSubmitted()
-                    + "  ·  " + application.getBusiness().getTerritorialScope().getDisplayName()
-                    + "  ·  " + (application.isPaid() ? "Paid" : "Unpaid"));
-            meta.getStyleClass().add("hint-text");
+        int count = 0;
+        for (Application application : applications) {
+            if (count++ >= 4) {
+                break;
+            }
+            JLabel names = new JLabel(String.join(" \u00b7 ", application.getProposedNames()));
+            names.setFont(UiHelper.baseFont());
+            names.setForeground(UiHelper.TEXT);
+            JLabel meta = new JLabel(application.getDateSubmitted()
+                    + "  \u00b7  " + application.getBusiness().getTerritorialScope().getDisplayName()
+                    + "  \u00b7  " + (application.isPaid() ? "Paid" : "Unpaid"));
+            meta.setFont(UiHelper.baseFont().deriveFont(11f));
+            meta.setForeground(UiHelper.MUTED);
 
-            VBox info = new VBox(2, names, meta);
-            HBox.setHgrow(info, Priority.ALWAYS);
-            HBox row = new HBox(12, info, new StatusBadge(application.getStatus()));
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.getStyleClass().add("list-row");
-            card.getChildren().add(row);
-        });
+            JPanel info = new JPanel();
+            info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+            info.setOpaque(false);
+            info.add(names);
+            info.add(Box.createVerticalStrut(2));
+            info.add(meta);
+
+            JPanel row = new JPanel(new BorderLayout(12, 0));
+            row.setOpaque(false);
+            row.add(info, BorderLayout.CENTER);
+            row.add(new StatusBadge(application.getStatus()), BorderLayout.EAST);
+            row.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xC8C8C8)),
+                    BorderFactory.createEmptyBorder(6, 0, 6, 0)));
+            UiHelper.limitHeight(row);
+            UiHelper.addRow(card, Box.createVerticalStrut(2));
+            UiHelper.addRow(card, row);
+        }
         return card;
     }
 
-    private VBox accountCard(Applicant applicant) {
-        VBox rows = new VBox(6,
+    private JPanel accountCard(Applicant applicant) {
+        return UiHelper.card(
+                UiHelper.cardTitle("Account"),
                 UiHelper.detailRow("Username", applicant.getUsername()),
                 UiHelper.detailRow("Birth date", applicant.getBirthDate()
                         + " (" + applicant.getAgeOn(LocalDate.now()) + ")"),
                 UiHelper.detailRow("Citizenship", applicant.getCitizenship()),
                 UiHelper.detailRow("TIN", applicant.getTin()),
                 UiHelper.detailRow("Address", applicant.getResidentialAddress()));
-        return UiHelper.card(UiHelper.cardTitle("Account"), rows);
     }
 }

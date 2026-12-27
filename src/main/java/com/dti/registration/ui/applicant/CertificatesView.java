@@ -6,76 +6,102 @@ import com.dti.registration.model.ApplicationStatus;
 import com.dti.registration.model.Certificate;
 import com.dti.registration.ui.MainApp;
 import com.dti.registration.ui.components.UiHelper;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
 
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.time.LocalDate;
 import java.util.List;
 
-/** "My Certificates" — compact rows with status and View / Renew actions. */
-public class CertificatesView extends VBox {
+/** "My Certificates" — plain rows with status and View / Renew actions. */
+public class CertificatesView extends JPanel {
 
     public CertificatesView(MainApp app, Applicant applicant) {
-        setSpacing(16);
-        setPadding(new Insets(22, 24, 24, 24));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(UiHelper.BG);
+        setBorder(BorderFactory.createEmptyBorder(14, 16, 16, 16));
+
+        add(UiHelper.pageHeader("My Certificates",
+                "Valid for 5 years \u00b7 non-transferable \u00b7 renew up to 60 days before expiry."),
+                BorderLayout.NORTH);
 
         List<Application> approved = app.getApplicationService().getApplicationsForApplicant(applicant).stream()
                 .filter(a -> a.getStatus() == ApplicationStatus.APPROVED && a.getCurrentCertificate() != null)
                 .toList();
 
-        VBox list = UiHelper.card(UiHelper.cardTitle("Your certificates"));
+        JPanel list = UiHelper.card(UiHelper.cardTitle("Your certificates"));
         if (approved.isEmpty()) {
-            Label empty = new Label("No certificates yet. They are issued after approval.");
-            empty.getStyleClass().add("hint-text");
-            list.getChildren().add(empty);
+            JLabel empty = new JLabel("No certificates yet. They are issued after approval.");
+            empty.setFont(UiHelper.baseFont());
+            empty.setForeground(UiHelper.MUTED);
+            list.add(Box.createVerticalStrut(8));
+            UiHelper.addRow(list, empty);
         }
+        boolean first = true;
         for (Application application : approved) {
-            list.getChildren().add(certificateRow(app, applicant, application));
+            if (!first) {
+                list.add(Box.createVerticalStrut(8));
+            }
+            first = false;
+            UiHelper.addRow(list, certificateRow(app, applicant, application));
         }
-
-        getChildren().addAll(
-                UiHelper.pageHeader("My Certificates",
-                        "Valid for 5 years · non-transferable · renew up to 60 days before expiry."),
-                list);
+        add(list, BorderLayout.CENTER);
     }
 
-    private HBox certificateRow(MainApp app, Applicant applicant, Application application) {
+    private JPanel certificateRow(MainApp app, Applicant applicant, Application application) {
         Certificate cert = application.getCurrentCertificate();
         LocalDate today = LocalDate.now();
         boolean expired = cert.isExpiredOn(today);
         boolean due = cert.isDueForRenewalOn(today);
 
-        Label heading = new Label(cert.getBusinessName());
-        heading.getStyleClass().add("info-value");
-        Label meta = new Label(cert.getCertificateNo() + " · " + cert.getTerritorialScope().getDisplayName()
-                + " · Expires " + cert.getExpiryDate());
-        meta.getStyleClass().add("hint-text");
-        meta.setWrapText(true);
-        Label state = new Label(expired ? "Expired — renew now (late fee applies)."
+        JLabel heading = new JLabel(cert.getBusinessName());
+        heading.setFont(UiHelper.boldFont());
+        JLabel meta = new JLabel(cert.getCertificateNo() + " \u00b7 "
+                + cert.getTerritorialScope().getDisplayName() + " \u00b7 Expires " + cert.getExpiryDate());
+        meta.setFont(UiHelper.baseFont().deriveFont(11f));
+        meta.setForeground(UiHelper.MUTED);
+        JLabel state = new JLabel(expired ? "Expired \u2014 renew now (late fee applies)."
                 : due ? "Due for renewal." : "Valid");
-        state.getStyleClass().add(expired ? "error-text" : due ? "warning-text" : "success-text");
+        state.setFont(UiHelper.boldFont());
+        state.setForeground(expired ? UiHelper.ERROR : due ? UiHelper.WARNING : UiHelper.SUCCESS);
 
-        VBox info = new VBox(2, heading, meta, state);
-        HBox.setHgrow(info, Priority.ALWAYS);
+        JPanel info = new JPanel();
+        info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+        info.setOpaque(false);
+        info.add(heading);
+        info.add(Box.createVerticalStrut(2));
+        info.add(meta);
+        info.add(Box.createVerticalStrut(2));
+        info.add(state);
 
-        Button viewButton = UiHelper.primaryButton("View");
-        viewButton.setOnAction(e -> app.showCertificate(applicant, application));
-        HBox actions = new HBox(8, viewButton);
+        JButton viewButton = UiHelper.primaryButton("VIEW");
+        viewButton.setPreferredSize(new Dimension(86, 30));
+        viewButton.addActionListener(e -> app.showCertificate(applicant, application));
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+        actions.add(viewButton);
         if (due) {
-            Button renewButton = UiHelper.secondaryButton("Renew");
-            renewButton.setOnAction(e -> app.showRenewal(applicant, application));
-            actions.getChildren().add(renewButton);
+            JButton renewButton = UiHelper.secondaryButton("RENEW");
+            renewButton.setPreferredSize(new Dimension(96, 30));
+            renewButton.addActionListener(e -> app.showRenewal(applicant, application));
+            actions.add(renewButton);
         }
-        actions.setAlignment(Pos.CENTER_RIGHT);
 
-        HBox row = new HBox(12, info, actions);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.getStyleClass().add("inner-section");
+        JPanel row = new JPanel(new BorderLayout(12, 0));
+        row.setOpaque(false);
+        row.add(info, BorderLayout.CENTER);
+        row.add(actions, BorderLayout.EAST);
+        row.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xC8C8C8)),
+                BorderFactory.createEmptyBorder(4, 0, 8, 0)));
+        UiHelper.limitHeight(row);
         return row;
     }
 }

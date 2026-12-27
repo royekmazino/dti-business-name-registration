@@ -14,10 +14,10 @@ moved or converted to an Ant project.
 ## 2. Run the app
 
 Press **F6** (or right-click the project → **Run**). The project contains `nbactions.xml`,
-which tells NetBeans to run the Maven `javafx:run` goal.
+which tells NetBeans to run the Maven `compile` and `exec:java` goals.
 
 If F6 ever fails, run it manually: right-click the project → **Run Maven → Goals…** →
-type `javafx:run` → **OK**.
+type `compile exec:java` → **OK**.
 
 To run the automated tests: right-click the project → **Test**, or run `mvn test` in the terminal
 (36 tests).

@@ -1,5 +1,5 @@
 /**
- * Plain data classes only: no JavaFX, no file I/O.
+ * Plain data classes only: no UI toolkit, no file I/O.
  *
  * <p>Phase 2 (complete): {@code User}, {@code Applicant}, {@code DTIStaff},
  * {@code Business}, {@code SoleProprietorship}, {@code Partnership},

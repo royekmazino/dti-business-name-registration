@@ -19,7 +19,7 @@ business rules, but the data now lives centrally on a server device instead of o
 
 ```text
 Applicant device                SERVER (one device, console app)          Admin device
-JavaFX app (remote mode)        DTIServer + Local*Services                JavaFX app (remote mode)
+Java Swing app (remote mode)        DTIServer + Local*Services                Java Swing app (remote mode)
   register / submit / pay  ──TCP Request──►  central AppDatabase  ◄──TCP──  staff login / list / approve
   status / certificate     ◄──Response──    data/dti-data.txt
 ```
@@ -50,7 +50,7 @@ same Wi-Fi/LAN. Stop it with Ctrl+C in that window.
 **Devices 2…n — applicants and the admin:**
 
 ```powershell
-mvn javafx:run
+mvn compile exec:java
 ```
 
 On the login screen: choose **Connect to server (network)**, enter the IP printed by the
@@ -61,7 +61,7 @@ and set `SERVER_IP` to the server's IP; with `AUTO_CONNECT = true` the app conne
 NetBeans steps: see [NETBEANS.md](NETBEANS.md).
 Staff log in with `dti_staff` / `Staff123!` on the admin device.
 
-**Single-PC demo:** run the server command in one terminal and `mvn javafx:run` in another,
+**Single-PC demo:** run the server command in one terminal and `mvn compile exec:java` in another,
 connecting to `127.0.0.1:5050` — identical flow.
 
 After the admin decides on another device, the applicant clicks **Refresh** on

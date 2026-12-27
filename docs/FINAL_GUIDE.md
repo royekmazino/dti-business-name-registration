@@ -1,6 +1,6 @@
 # Final Guide — DTI Business Name Registration System
 
-Complete coursework system: JavaFX GUI (code-built, no FXML) + one external CSS file,
+Complete coursework system: Java Swing GUI (classic Metal/Ocean look, built in code),
 model/service/data/ui/network packages, local plain-text file storage (BufferedWriter/BufferedReader, no database).
 
 ## 1. How to run
@@ -13,8 +13,8 @@ Prerequisites: **JDK 25+** and **Maven 3.9+**.
 
 ```powershell
 cd C:\Users\maria\dti-business-registration-system
-mvn javafx:run   # launches the GUI
-mvn test         # runs all 34 JUnit tests (model + services/storage + networking)
+mvn compile exec:java   # launches the GUI
+mvn test                # runs all 36 JUnit tests (model + services/storage + networking)
 ```
 
 **Two-device (network) mode:** run the central server on one device
@@ -25,7 +25,7 @@ on the login screen. Full instructions: `docs/NETWORKING.md`.
 Tips:
 - First run creates the text data file `data/dti-data.txt` (plain text you can open in Notepad — BufferedWriter/BufferedReader storage; accounts and applications persist across restarts) and seeds the sample staff account automatically.
 - To start completely fresh, close the app and delete `data/dti-data.txt`, then run again.
-- JDK 25 may print harmless reflective-access warnings from Maven/JavaFX internals. They are not errors in this project's code.
+- JDK 25 may print harmless reflective-access warnings from Maven/Java internals. They are not errors in this project's code.
 
 ## 2. Accounts
 
@@ -85,12 +85,12 @@ src/main/java/com/dti/registration/
 ├── network/  DTIServer, ServerMain, DTIClient, Remote*Service implementations,
 │             Request, Response, RequestType, BusinessKind   (see docs/NETWORKING.md)
 ├── data/     AppDatabase, DataStore, DataStorageException
-└── ui/       MainApp, Session, MainLayout, LoginView, RegisterView
+└── ui/       MainApp, Session, LoginFrame (+ LoginFrame.form), MainFrame (+ MainFrame.form), RegisterView
     ├── components/  StatusBadge, StepIndicator, UiHelper
     ├── applicant/   ApplicantDashboardView, BusinessTypeSelectionView, ApplicationFormView,
     │                PaymentView, ApplicationStatusView, CertificatesView, CertificateView, RenewalView
     └── staff/       StaffApplicationsView, StaffReviewView
-src/main/resources/css/styles.css      <- the single stylesheet
+src/main/resources/images/dti-logo.png  <- DTI logo used in the Swing screens
 src/test/java/.../model/ModelClassesTest.java          (15 tests)
 src/test/java/.../service/ServicesAndStorageTest.java  (13 tests)
 src/test/java/.../network/RemoteServicesTest.java      (6 tests, real sockets, two "devices")

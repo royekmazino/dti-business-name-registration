@@ -1,25 +1,34 @@
 package com.dti.registration.ui.components;
 
 import com.dti.registration.model.ApplicationStatus;
-import javafx.scene.control.Label;
+
+import javax.swing.JLabel;
+import java.awt.Color;
 
 /**
- * A small pill-shaped label showing an application status, e.g. "Pending".
- * Colours come from the stylesheet classes {@code badge-pending},
- * {@code badge-approved}, {@code badge-rejected} — one place to restyle.
+ * Plain coloured status label (no pill), matching the classic Swing look.
  */
-public class StatusBadge extends Label {
+public class StatusBadge extends JLabel {
 
     public StatusBadge(ApplicationStatus status) {
         super(status.getDisplayName());
-        getStyleClass().addAll("badge", "badge-" + status.name().toLowerCase());
+        setFont(UiHelper.boldFont());
+        setForeground(colorFor(status));
+        setOpaque(false);
     }
 
-    /** Extra helper: badge for a fee/payment state ("Paid" / "Unpaid"). */
+    private static Color colorFor(ApplicationStatus status) {
+        return switch (status) {
+            case PENDING -> UiHelper.WARNING;
+            case APPROVED -> UiHelper.SUCCESS;
+            case REJECTED -> UiHelper.ERROR;
+        };
+    }
+
+    /** Badge for a fee/payment state ("Paid" / "Unpaid"). */
     public static StatusBadge forPayment(boolean paid) {
-        StatusBadge badge = new StatusBadge(ApplicationStatus.PENDING);
+        StatusBadge badge = new StatusBadge(paid ? ApplicationStatus.APPROVED : ApplicationStatus.REJECTED);
         badge.setText(paid ? "Paid" : "Unpaid");
-        badge.getStyleClass().setAll("badge", paid ? "badge-approved" : "badge-rejected");
         return badge;
     }
 }

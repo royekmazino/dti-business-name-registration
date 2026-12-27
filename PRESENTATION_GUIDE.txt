@@ -1,0 +1,385 @@
+DTI BUSINESS NAME REGISTRATION SYSTEM
+Presentation & Demo Guide
+============================================================
+
+1. ONE-SENTENCE INTRODUCTION
+------------------------------------------------------------
+"This is a desktop system for registering sole proprietorship business
+names with the Department of Trade and Industry. Applicants can register,
+submit up to three proposed business names, pay the simulated fee, and
+track their application. DTI staff can review paid applications and
+approve or reject them. The system issues a certificate when approved and
+supports renewal after five years."
+
+
+2. TECH STACK
+------------------------------------------------------------
+- Language: Java 25
+- GUI: Java Swing using the classic Metal/Ocean look
+- Main windows: NetBeans JFrame Forms (LoginFrame and MainFrame) with
+  matching .form files so the Design tab is visible in NetBeans
+- Inner screens: hand-coded JPanel classes placed inside MainFrame
+- Build tool: Maven
+- Testing: JUnit 5 (36 automated tests)
+- Storage: plain-text file, data/dti-data.txt
+- Networking: TCP sockets with Java serialization (optional two-PC mode)
+
+
+3. HOW TO RUN (DEMO MACHINE)
+------------------------------------------------------------
+Option A - NetBeans:
+1. Open Apache NetBeans.
+2. File > Open Project > select the dti-business-registration-system
+   folder (the folder containing pom.xml).
+3. If the project was already open, right-click the project and choose
+   Reload Project after pulling new files.
+4. Press F6 (Run Project), or right-click the project and click Run.
+
+Option B - Terminal (PowerShell):
+cd C:\Users\maria\dti-business-registration-system
+mvn clean test          (runs the 36 tests)
+mvn compile exec:java   (launches the app)
+
+Account for DTI staff:
+- Username: dti_staff
+- Password: Staff123!
+
+Applicant accounts: click CREATE ACCOUNT on the login window and fill in
+the form. Birth date format is YYYY-MM-DD.
+
+Current local data note:
+The runtime data file was reset, so currently only dti_staff exists.
+Create an applicant account during the demo, or register one before you
+present. The data file is local only and is not uploaded to GitHub.
+
+
+4. PROJECT ARCHITECTURE (PACKAGES)
+------------------------------------------------------------
+model/
+  Plain Java data classes and rules:
+  User, Applicant, DTIStaff, Business, SoleProprietorship, Partnership,
+  Corporation, Cooperative, Application, Payment, Certificate,
+  interfaces Authenticatable, Payable, Renewable, and enums such as
+  ApplicationStatus, PaymentMethod, TerritorialScope, RegisteringAgency.
+
+service/
+  Business rules:
+  AuthService, ApplicationService, PaymentService, ReviewService (interfaces)
+  LocalAuthService, LocalApplicationService, LocalPaymentService,
+  LocalReviewService (single-device implementations)
+  PasswordUtil (salted SHA-256 hashing), ValidationException.
+
+data/
+  AppDatabase and DataStore. DataStore reads/writes data/dti-data.txt
+  using BufferedReader and BufferedWriter.
+
+network/
+  Two-device client/server support:
+  DTIServer, ServerMain, DTIClient, Remote*Service classes, Request,
+  Response, RequestType, BusinessKind, NetworkSettings.
+
+ui/
+  MainApp: controller/launcher that owns services and navigation.
+  LoginFrame + LoginFrame.form: NetBeans JFrame Form for login/connection.
+  MainFrame + MainFrame.form: NetBeans JFrame Form for the main window
+  (user bar, sidebar buttons, contentHost area).
+  RegisterView: applicant registration screen.
+  applicant/: dashboard, business type selection, application form,
+  payment, application status, certificates, certificate, renewal.
+  staff/: staff applications table and embedded review panel.
+  components/: UiHelper, StatusBadge, StepIndicator.
+
+tests (src/test/java):
+  DataStoreTextFormatTest, ModelClassesTest, RemoteServicesTest,
+  ServicesAndStorageTest - 36 JUnit tests total.
+
+
+5. OOP CONCEPTS TO EXPLAIN
+------------------------------------------------------------
+Encapsulation
+- Model fields are private; constructors/setters validate values.
+- PasswordUtil stores only salt + hash; no plain-text passwords.
+- DataStore hides the file format from the rest of the program.
+
+Inheritance
+- User is the parent of Applicant and DTIStaff.
+- Business is the parent of SoleProprietorship, Partnership,
+  Corporation, and Cooperative.
+
+Abstraction
+- Service interfaces define what the screens need:
+  AuthService, ApplicationService, PaymentService, ReviewService.
+- Payable, Renewable, and Authenticatable define payment/renewal/login
+  behaviour.
+- Business is abstract and provides common business behaviour.
+
+Polymorphism
+- business.getRegisteringAgency() decides DTI vs SEC vs CDA depending
+  on the actual Business subclass.
+- The same UI calls ApplicationService methods whether the backend is
+  LocalApplicationService or RemoteApplicationService.
+- Payments and renewals use the PaymentService interface.
+
+Composition / association
+- An Application belongs to an Applicant, contains a Business, and has
+  lists of Payment and Certificate objects.
+- Certificates are snapshots kept inside an Application.
+
+Exception handling and validation
+- Business rule violations throw ValidationException with friendly
+  messages. The UI shows them in JOptionPane dialogs.
+- Examples: invalid username/password, duplicate name, underage
+  applicant, missing rejection reason, unpaid application.
+
+Collections / streams
+- Lists are used for applications, payments, certificates, and proposed
+  names.
+- Java streams count pending/approved/rejected applications and filter
+  table rows.
+
+File I/O
+- DataStore reads/writes the plain-text database.
+- It creates the data folder/file when needed and seeds the sample
+  staff account.
+
+Networking
+- DTIServer owns one central AppDatabase and handles TCP requests.
+- Remote*Service implementations send Request objects and receive
+  Response objects over sockets.
+- Java serialization carries the request/response data.
+- Server checks session token, role, and ownership; staff-only actions
+  are enforced on the server, not just hidden in the UI.
+
+
+6. LIVE DEMO SCRIPT (ABOUT 7-10 MINUTES)
+------------------------------------------------------------
+Step 0 - Start from clean state
+- Confirm only dti_staff exists if the data file was reset.
+- Launch using NetBeans F6 or: mvn compile exec:java.
+
+Step 1 - Login window (LoginFrame)
+Say:
+"This is the LoginFrame, one of the NetBeans JFrame Forms. It uses the
+classic Swing Metal look. On the left is the Sign In section; below it
+is the Connection section for local mode or connecting to a server."
+Show:
+- Username and Password fields.
+- LOG IN and CREATE ACCOUNT buttons.
+- Connection: Mode, Server IP, Port, CONNECT TO SERVER, DISCONNECT.
+- Demo admin hint: dti_staff / Staff123!
+
+Step 2 - Create applicant account
+- Click CREATE ACCOUNT.
+- Fill in a sample applicant:
+  Full name: Maria Clara
+  Username: maria
+  Password: Maria1234 (at least 8 chars, letter + number)
+  Confirm password: Maria1234
+  Date of birth: 2000-05-15
+  Citizenship: Filipino
+  TIN: 123-456-7890
+  Residential address: Digos City, Davao del Sur
+- Click REGISTER.
+- Read the confirmation dialog and click OK.
+Say:
+"Registration validates required fields, password matching, birth date
+format, and password rules. Passwords are hashed with a random salt."
+
+Step 3 - Login as the applicant
+- Enter maria / Maria1234 and click LOG IN.
+- The LoginFrame closes and the MainFrame opens.
+Say:
+"The MainFrame is the second NetBeans JFrame Form. It has the user bar
+at the top, navigation buttons on the left, and a content area where
+the different JPanel screens are placed."
+
+Show Dashboard:
+- Total, Pending, Approved, Rejected counts.
+- Recent applications and Account summary.
+
+Step 4 - New registration - business type
+- Click New Registration.
+- Choose Sole Proprietorship.
+- Enter business address and activity.
+- Choose a territorial scope from the combo box.
+- Point out the live agency/fee label.
+Say:
+"If I choose Partnership or Corporation, the system tells me to
+register with SEC; Cooperative goes to CDA. Only sole proprietorship
+continues to the DTI flow. This is polymorphism through
+getRegisteringAgency()."
+- Click Continue.
+
+Step 5 - Propose business names
+- Enter up to three names, e.g.:
+  Maria's Kitchen
+  Maria Eatery
+  Maria Sari-Sari
+- Point out the live hint that says whether a name looks available or
+  is already registered.
+- Click SUBMIT APPLICATION and confirm.
+- The Payment screen opens.
+
+Step 6 - Simulated payment
+- Show the fee breakdown: registration fee by scope, PHP 30.00
+  documentary stamp tax, and total.
+- Choose Card (simulated), E-wallet, or Cash at counter.
+- Click PAY and confirm.
+- Show the payment reference dialog.
+- The app jumps to My Applications with that application selected.
+
+Step 7 - My Applications screen
+- Show the table, status filter combo, search field, and REFRESH.
+- Point out the Application Details panel on the right.
+- Select the new application. Status is Pending.
+- Explain:
+  "The table is a JTable. The details panel shows submitted date,
+  business, activity, scope, payment reference, and reviewer details.
+  If rejected, the rejection reason appears in red."
+
+Step 8 - Staff review and approval
+- Click Sign out and confirm.
+- Login as dti_staff / Staff123!.
+- The MainFrame now shows only the Applications button.
+- The Applications screen shows all applications, counts, filters,
+  search, and the Review Application panel on the right.
+- Select the applicant's pending paid application.
+- Under Decision, choose which proposed name to approve.
+- Click APPROVE APPLICATION and confirm.
+- Say: "The application must be paid before it can be decided. The
+  server also enforces that rule, not just this screen."
+- Point out the confirmation dialog and updated table.
+
+Step 9 - View the certificate as applicant
+- Sign out as staff.
+- Login as maria again.
+- Open My Applications: the application is now Approved.
+- Click VIEW CERTIFICATE.
+- Show the Certificate of Registration screen:
+  business name, owner, scope, issue date, expiry date, status.
+- Say: "The certificate is valid for five years and is non-transferable.
+  It is stored as an immutable snapshot in the application."
+
+Step 10 - Optional renewal explanation
+- On My Certificates, note the expiry and status.
+- Renewal opens 60 days before expiry. A late renewal adds 50% of the
+  fee. A separate renewal payment record is created.
+- If the certificate is not yet due, the PAY AND RENEW button is
+  disabled and a note explains when renewal opens.
+
+Step 11 - Optional networking demonstration (if asked)
+- On one PC/terminal run the server:
+  cd C:\Users\maria\dti-business-registration-system
+  mvn compile
+  java -cp target/classes com.dti.registration.network.ServerMain 5050
+- The server prints its LAN IP address.
+- On the client app: LoginFrame > Connection > Mode:
+  Connect to server (network), enter the server IP and port 5050, then
+  click CONNECT TO SERVER.
+- Now register/pay on the client; log in as dti_staff on another client
+  to see the application appear after REFRESH.
+- Say: "Remote services implement the same service interfaces as local
+  mode, so the screens did not need to change."
+
+Step 12 - Reset before/after demo if needed
+- Close the app first.
+- Delete data/dti-data.txt.
+- Start the app again: it recreates the file and seeds only dti_staff.
+- Never delete the file while the app or server is running, because
+  it may rewrite the data from memory.
+
+
+7. DESIGN / IMPLEMENTATION DECISIONS TO MENTION
+------------------------------------------------------------
+- Swing with Metal/Ocean look was chosen for a classic desktop Java
+  look using only the JDK (no external UI library).
+- LoginFrame and MainFrame have NetBeans .form files so their designs
+  are visible in the NetBeans Design tab.
+- The two form windows use Null Layout / absolute positions and are
+  fixed at 1280 x 800. Inner screens use layout managers and sit inside
+  MainFrame's contentHost panel.
+- MainApp is the controller: it owns the services, switches between
+  local and remote services, and navigates between screens.
+- The model/service/data/network packages do not depend on Swing.
+- User data is stored in a plain-text file, not a database, as required
+  for this coursework. All file access goes through DataStore.
+- Tests use JUnit 5 and cover models, storage format, local services,
+  and remote networking over real sockets.
+- Old JavaFX files (CSS stylesheet, skyline image, LoginView, MainLayout)
+  were removed after the Swing conversion.
+
+
+8. LIKELY PROFESSOR QUESTIONS AND ANSWERS
+------------------------------------------------------------
+Q: Why did you use Swing instead of JavaFX?
+A: The project uses standard JDK Swing with the Metal/Ocean look so it
+   runs without extra UI dependencies, and the two main windows can be
+   shown as NetBeans JFrame Forms with Design tabs.
+
+Q: Where is the data stored?
+A: In data/dti-data.txt as plain text. DataStore reads and writes it
+   using BufferedReader/BufferedWriter. The file is local, gitignored,
+   and recreated with only dti_staff when reset.
+
+Q: Why use interfaces for services?
+A: So the same screens work in local single-device mode and in remote
+   client/server mode. Local*Service and Remote*Service are swapped in
+   MainApp without changing the UI.
+
+Q: Where is polymorphism in your project?
+A: Business is abstract; SoleProprietorship, Partnership, Corporation,
+   and Cooperative override behaviour. getRegisteringAgency() decides
+   DTI/SEC/CDA at runtime. Services also use interface polymorphism.
+
+Q: How do you stop applicants from approving their own applications?
+A: The UI only shows staff screens to DTIStaff accounts, and the server
+   checks the session role and ownership on every request. In local
+   mode the service methods enforce the same rules.
+
+Q: How are payments handled?
+A: They are simulated. The system records the payment method, date,
+   reference number, base fee, late fee, and PHP 30 stamp tax. No real
+   money is processed. A paid application becomes eligible for staff
+   review.
+
+Q: How does renewal work?
+A: A certificate is valid for 5 years. Renewal is allowed from 60 days
+   before expiry. Late renewal adds 50% of the registration fee. The
+   system records another payment and creates a new certificate.
+
+Q: How are passwords secured?
+A: Each password gets a random salt and a SHA-256 hash stored in the
+   data file; plain-text passwords are never stored. For production,
+   bcrypt or Argon2 would be better.
+
+Q: What are the limitations?
+A: Payments are simulated; local storage is plain text; password
+   hashing is salted SHA-256 (coursework level); the two NetBeans form
+   windows have a fixed 1280 x 800 size; the system is intended for
+   single-device or trusted classroom LAN use.
+
+Q: How did you test it?
+A: 36 JUnit tests cover the model rules, data file format, local
+   services, and remote services over real sockets. I also tested the
+   live Swing frames and the login-to-main navigation.
+
+Q: Why is there no database?
+A: The coursework requires file-based persistence. DataStore isolates
+   storage so a database could be added later without changing the
+   service interfaces.
+
+
+9. PRE-PRESENTATION CHECKLIST
+------------------------------------------------------------
+[ ] Close old app/server windows before changing data files.
+[ ] Run: mvn clean test   (expect 36 passing tests)
+[ ] Run: mvn compile exec:java   (or press F6 in NetBeans)
+[ ] If NetBeans shows stale form errors: close LoginFrame/MainFrame
+    tabs, right-click project > Reload Project, then run again.
+[ ] Confirm login with dti_staff / Staff123!.
+[ ] Prepare one applicant account for the demo, or register maria live.
+[ ] Keep data/dti-data.txt local; never commit it to Git.
+[ ] If demo network mode is needed, start ServerMain first and check
+    the IP address/port 5050 on the same Wi-Fi/LAN.
+
+Good luck with the presentation.

@@ -21,8 +21,8 @@ import java.util.concurrent.CountDownLatch;
  * </pre>
  *
  * <p>Default port 5050. The server owns {@code data/dti-data.ser} in the
- * folder it was started from. On the other devices, run the JavaFX app
- * ({@code mvn javafx:run}), choose "Connect to server" on the login screen,
+ * folder it was started from. On the other devices, run the Swing app
+ * ({@code mvn compile exec:java}), choose "Connect to server" on the login screen,
  * and enter this machine's IP address (printed below) + the port.
  * All devices must be on the same Wi-Fi/LAN. If Windows asks about the
  * firewall, allow the app on <b>private</b> networks only.</p>
@@ -69,7 +69,7 @@ public final class ServerMain {
         for (String address : lanAddresses()) {
             System.out.println("   " + address + " : " + server.getPort());
         }
-        System.out.println("On applicant/admin devices: run the app (mvn javafx:run),");
+        System.out.println("On applicant/admin devices: run the app (mvn compile exec:java),");
         System.out.println("choose 'Connect to server' on the login screen, enter the IP above.");
         System.out.println("Leave this window running. Stop with Ctrl+C.");
         System.out.println("=".repeat(64));

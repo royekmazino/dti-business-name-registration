@@ -11,112 +11,134 @@ import com.dti.registration.model.TerritorialScope;
 import com.dti.registration.ui.MainApp;
 import com.dti.registration.ui.components.StepIndicator;
 import com.dti.registration.ui.components.UiHelper;
-import javafx.geometry.Insets;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.VBox;
+
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
 
 /**
  * Step 1 of the registration wizard: choose the business type and enter
  * business details. The agency is decided polymorphically by the chosen
  * {@link Business} object; non-DTI types are redirected to the SEC/CDA.
  */
-public class BusinessTypeSelectionView extends VBox {
+public class BusinessTypeSelectionView extends JPanel {
 
-    /** The four choices, in display order. Only used to build the right subclass. */
     private enum Kind {SOLE_PROPRIETORSHIP, PARTNERSHIP, CORPORATION, COOPERATIVE}
 
-    private final ToggleGroup typeGroup = new ToggleGroup();
-    private final TextField addressField = UiHelper.textField("Business address");
-    private final TextField activityField = UiHelper.textField("e.g. Retail of sari-sari goods");
-    private final ComboBox<TerritorialScope> scopeCombo = new ComboBox<>();
-    private final Label agencyPanel = new Label();
+    private final ButtonGroup typeGroup = new ButtonGroup();
+    private final JTextField addressField = UiHelper.textField("Business address");
+    private final JTextField activityField = UiHelper.textField("e.g. Retail of sari-sari goods");
+    private final JComboBox<TerritorialScope> scopeCombo = new JComboBox<>(TerritorialScope.values());
+    private final JLabel agencyPanel = new JLabel();
 
     public BusinessTypeSelectionView(MainApp app, Applicant applicant) {
-        setSpacing(16);
-        setPadding(new Insets(22, 24, 24, 24));
+        setLayout(new BorderLayout(0, 12));
+        setBackground(UiHelper.BG);
+        setBorder(BorderFactory.createEmptyBorder(14, 16, 16, 16));
 
-        scopeCombo.getItems().addAll(TerritorialScope.values());
-        scopeCombo.setPromptText("Choose territorial scope");
-        scopeCombo.getStyleClass().add("text-input");
-        scopeCombo.setMaxWidth(Double.MAX_VALUE);
-        addressField.setMaxWidth(Double.MAX_VALUE);
-        activityField.setMaxWidth(Double.MAX_VALUE);
+        scopeCombo.setFont(UiHelper.baseFont());
+        scopeCombo.setPreferredSize(new Dimension(300, 28));
+        addressField.setPreferredSize(new Dimension(300, 28));
+        activityField.setPreferredSize(new Dimension(300, 28));
+        scopeCombo.setSelectedIndex(-1);
 
-        agencyPanel.getStyleClass().add("agency-panel");
-        agencyPanel.setWrapText(true);
+        agencyPanel.setFont(UiHelper.boldFont());
+        agencyPanel.setOpaque(false);
+        agencyPanel.setVisible(false);
+        agencyPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        agencyPanel.setBorder(BorderFactory.createEmptyBorder(2, 0, 2, 0));
 
-        Button continueButton = UiHelper.primaryButton("Continue");
-        continueButton.setMaxWidth(Double.MAX_VALUE);
-        continueButton.setOnAction(e -> handleContinue(app, applicant));
+        JPanel top = new JPanel();
+        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
+        top.setOpaque(false);
+        top.add(UiHelper.pageHeader("New registration", "Sole proprietorships only."));
+        top.add(Box.createVerticalStrut(2));
+        top.add(StepIndicator.forRegistration(0));
+        add(top, BorderLayout.NORTH);
 
-        VBox typeCard = UiHelper.card(
-                UiHelper.cardTitle("Business type"),
-                typeOption(Kind.SOLE_PROPRIETORSHIP, "Sole Proprietorship", "One owner · registers with DTI"),
-                typeOption(Kind.PARTNERSHIP, "Partnership", "Two or more owners · registers with SEC"),
-                typeOption(Kind.CORPORATION, "Corporation", "Separate legal personality · registers with SEC"),
-                typeOption(Kind.COOPERATIVE, "Cooperative", "Owned by members · registers with CDA"));
-        HBox.setHgrow(typeCard, Priority.ALWAYS);
+        JPanel typeCard = UiHelper.card(UiHelper.cardTitle("Business type"));
+        addTypeOption(typeCard, Kind.SOLE_PROPRIETORSHIP, "Sole Proprietorship", "One owner \u00b7 registers with DTI");
+        addTypeOption(typeCard, Kind.PARTNERSHIP, "Partnership", "Two or more owners \u00b7 registers with SEC");
+        addTypeOption(typeCard, Kind.CORPORATION, "Corporation", "Separate legal personality \u00b7 registers with SEC");
+        addTypeOption(typeCard, Kind.COOPERATIVE, "Cooperative", "Owned by members \u00b7 registers with CDA");
 
-        VBox detailsCard = UiHelper.card(
+        JButton continueButton = UiHelper.primaryButton("Continue");
+        continueButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        continueButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        continueButton.addActionListener(e -> handleContinue(app, applicant));
+
+        JPanel detailsCard = UiHelper.card(
                 UiHelper.cardTitle("Business details"),
                 UiHelper.labelledField("Business address", addressField),
                 UiHelper.labelledField("Business activity", activityField),
                 UiHelper.labelledField("Territorial scope", scopeCombo),
                 agencyPanel,
                 continueButton);
-        detailsCard.setPrefWidth(430);
-        detailsCard.setMinWidth(380);
+        detailsCard.setPreferredSize(new Dimension(430, 400));
 
-        HBox columns = new HBox(16, typeCard, detailsCard);
-        columns.setFillHeight(true);
+        JPanel columns = new JPanel(new BorderLayout(12, 0));
+        columns.setOpaque(false);
+        columns.add(typeCard, BorderLayout.CENTER);
+        columns.add(detailsCard, BorderLayout.EAST);
+        add(columns, BorderLayout.CENTER);
 
-        // Live agency preview: rebuild the business whenever the input changes.
-        typeGroup.selectedToggleProperty().addListener((obs, old, selected) -> updateAgencyPanel());
-        addressField.textProperty().addListener((obs, old, value) -> updateAgencyPanel());
-        activityField.textProperty().addListener((obs, old, value) -> updateAgencyPanel());
-        scopeCombo.valueProperty().addListener((obs, old, value) -> updateAgencyPanel());
+        UiHelper.onTextChange(addressField, () -> updateAgencyPanel());
+        UiHelper.onTextChange(activityField, () -> updateAgencyPanel());
+        scopeCombo.addActionListener(e -> updateAgencyPanel());
         updateAgencyPanel();
-
-        getChildren().addAll(
-                UiHelper.pageHeader("New registration", "Sole proprietorships only."),
-                StepIndicator.forRegistration(0),
-                columns);
     }
 
-    private VBox typeOption(Kind kind, String name, String description) {
-        RadioButton radio = new RadioButton(name);
-        radio.setUserData(kind);
-        radio.setToggleGroup(typeGroup);
-        Label desc = new Label(description);
-        desc.getStyleClass().add("hint-text");
-        desc.setWrapText(true);
-        desc.setPadding(new Insets(0, 0, 0, 24));
-        VBox box = new VBox(2, radio, desc);
-        box.getStyleClass().add("type-option");
-        return box;
+    private void addTypeOption(JPanel typeCard, Kind kind, String name, String description) {
+        JRadioButton radio = new JRadioButton(name);
+        radio.setActionCommand(kind.name());
+        radio.setFont(UiHelper.baseFont());
+        radio.setOpaque(false);
+        radio.setAlignmentX(Component.LEFT_ALIGNMENT);
+        radio.addActionListener(e -> updateAgencyPanel());
+        typeGroup.add(radio);
+
+        JLabel desc = new JLabel(description);
+        desc.setFont(UiHelper.baseFont().deriveFont(11f));
+        desc.setForeground(UiHelper.MUTED);
+        desc.setAlignmentX(Component.LEFT_ALIGNMENT);
+        desc.setBorder(BorderFactory.createEmptyBorder(0, 24, 0, 0));
+
+        JPanel option = new JPanel();
+        option.setLayout(new BoxLayout(option, BoxLayout.Y_AXIS));
+        option.setBackground(new Color(0xF7F7F7));
+        option.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(0xC0C0C0)),
+                BorderFactory.createEmptyBorder(6, 8, 6, 8)));
+        option.add(radio);
+        option.add(desc);
+        option.setAlignmentX(Component.LEFT_ALIGNMENT);
+        option.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
+
+        typeCard.add(Box.createVerticalStrut(8));
+        UiHelper.addRow(typeCard, option);
     }
 
     private Kind selectedKind() {
-        if (typeGroup.getSelectedToggle() == null) {
+        if (typeGroup.getSelection() == null) {
             return null;
         }
-        return (Kind) typeGroup.getSelectedToggle().getUserData();
+        return Kind.valueOf(typeGroup.getSelection().getActionCommand());
     }
 
-    /**
-     * Builds the real model object for the current input, or {@code null}
-     * while any required input is still missing.
-     */
     private Business buildBusinessOrNull() {
         Kind kind = selectedKind();
-        TerritorialScope scope = scopeCombo.getValue();
+        TerritorialScope scope = (TerritorialScope) scopeCombo.getSelectedItem();
         if (kind == null || scope == null
                 || addressField.getText() == null || addressField.getText().isBlank()
                 || activityField.getText() == null || activityField.getText().isBlank()) {
@@ -136,19 +158,21 @@ public class BusinessTypeSelectionView extends VBox {
         Business business = buildBusinessOrNull();
         boolean show = business != null;
         agencyPanel.setVisible(show);
-        agencyPanel.setManaged(show);
-        if (!show) {
-            return;
+        if (show) {
+            RegisteringAgency agency = business.getRegisteringAgency();
+            if (agency.isDTI()) {
+                agencyPanel.setText("DTI registration \u00b7 Fee "
+                        + UiHelper.money(business.getTerritorialScope().getFee()));
+                agencyPanel.setForeground(UiHelper.SUCCESS);
+            } else {
+                agencyPanel.setText(business.getBusinessTypeLabel() + " registers with the "
+                        + agency.getCode() + ", not the DTI.");
+                agencyPanel.setForeground(UiHelper.WARNING);
+            }
         }
-        RegisteringAgency agency = business.getRegisteringAgency();   // polymorphic call
-        if (agency.isDTI()) {
-            agencyPanel.setText("DTI registration · Fee "
-                    + UiHelper.money(business.getTerritorialScope().getFee()));
-            setAgencyPanelStyle(true);
-        } else {
-            agencyPanel.setText(business.getBusinessTypeLabel() + " registers with the "
-                    + agency.getCode() + ", not the DTI.");
-            setAgencyPanelStyle(false);
+        if (agencyPanel.getParent() != null) {
+            agencyPanel.getParent().revalidate();
+            agencyPanel.getParent().repaint();
         }
     }
 
@@ -167,10 +191,5 @@ public class BusinessTypeSelectionView extends VBox {
             return;
         }
         app.showApplicationForm(applicant, business);
-    }
-
-    private void setAgencyPanelStyle(boolean dti) {
-        agencyPanel.getStyleClass().removeAll("agency-dti", "agency-other");
-        agencyPanel.getStyleClass().add(dti ? "agency-dti" : "agency-other");
     }
 }

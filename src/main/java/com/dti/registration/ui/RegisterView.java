@@ -2,114 +2,133 @@ package com.dti.registration.ui;
 
 import com.dti.registration.service.ValidationException;
 import com.dti.registration.ui.components.UiHelper;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.DateCell;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.PasswordField;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.util.Callback;
 
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.GridLayout;
+import java.awt.Insets;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 /**
- * Applicant registration screen using the same full-bleed photo backdrop,
- * top bar, and centered white card style as the login screen.
+ * Applicant registration screen in the same classic Swing style as login:
+ * a header bar, one etched form panel, and plain fields.
  */
-public class RegisterView extends StackPane {
+public class RegisterView extends JPanel {
 
     public RegisterView(MainApp app) {
-        getStyleClass().add("auth-root");
-        UiHelper.applyCoverBackground(this, "/images/login-bg.jpg");
+        setLayout(new BorderLayout());
+        setBackground(UiHelper.BG);
 
-        // ----- Top bar (logo + navigation) -----
-        Label brandTitle = new Label("Business Name Registration");
-        brandTitle.getStyleClass().add("landing-brand-title");
-        HBox brand = new HBox(12, UiHelper.logoPlate(165), brandTitle);
-        brand.setAlignment(Pos.CENTER_LEFT);
+        add(buildTopBar(app), BorderLayout.NORTH);
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
+        JPanel wrapper = new JPanel(new GridBagLayout());
+        wrapper.setBackground(UiHelper.BG);
 
-        Button homeButton = new Button("Home");
-        homeButton.getStyleClass().add("landing-nav-link");
-        homeButton.setOnAction(e -> app.showLogin());
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(UiHelper.BG);
+        card.setBorder(UiHelper.etchedBorder());
 
-        Button loginButton = new Button("Log in");
-        loginButton.getStyleClass().add("landing-cta");
-        loginButton.setOnAction(e -> app.showLogin());
+        JLabel title = new JLabel("Create Applicant Account");
+        title.setFont(UiHelper.boldFont(18f));
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel formSub = new JLabel("Used for your business name application.");
+        formSub.setFont(UiHelper.baseFont());
+        formSub.setForeground(UiHelper.MUTED);
+        formSub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel modeNote = new JLabel(app.isRemoteConnected()
+                ? "Server mode \u00b7 account stored on "
+                + app.getConnectionDescription().replace("Connected to server ", "")
+                : "Local mode \u00b7 account stored on this device");
+        modeNote.setFont(UiHelper.baseFont().deriveFont(11f));
+        modeNote.setForeground(UiHelper.MUTED);
+        modeNote.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        HBox topBar = new HBox(10, brand, spacer, homeButton, loginButton);
-        topBar.setAlignment(Pos.CENTER_LEFT);
-        topBar.setPadding(new Insets(22, 30, 0, 30));
+        JTextField fullNameField = UiHelper.textField("e.g. Maria Clara Dela Cruz");
+        JTextField usernameField = UiHelper.textField("Choose a username");
+        JPasswordField passwordField = UiHelper.passwordField("At least 8 characters, with a letter and a number");
+        JPasswordField confirmField = UiHelper.passwordField("Repeat your password");
+        JTextField birthDateField = UiHelper.textField("YYYY-MM-DD");
+        JTextField citizenshipField = UiHelper.textField("e.g. Filipino");
+        JTextField tinField = UiHelper.textField("Tax Identification Number");
+        JTextField addressField = UiHelper.textField("House no., street, barangay, city/municipality, province");
 
-        // ----- Registration form -----
-        Label title = new Label("Create applicant account");
-        title.getStyleClass().add("landing-card-title");
-        Label formSub = new Label("Used for your business name application.");
-        formSub.getStyleClass().add("landing-card-subtitle");
+        JPanel grid = new JPanel(new GridBagLayout());
+        grid.setOpaque(false);
+        grid.setAlignmentX(Component.LEFT_ALIGNMENT);
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(4, 4, 4, 4);
+        gc.fill = GridBagConstraints.HORIZONTAL;
+        gc.anchor = GridBagConstraints.NORTHWEST;
 
-        TextField fullNameField = UiHelper.textField("e.g. Maria Clara Dela Cruz");
-        TextField usernameField = UiHelper.textField("Choose a username");
-        PasswordField passwordField = UiHelper.passwordField("At least 8 characters, with a letter and a number");
-        PasswordField confirmField = UiHelper.passwordField("Repeat your password");
-        TextField addressField = UiHelper.textField("House no., street, barangay, city/municipality, province");
-        DatePicker birthDatePicker = new DatePicker();
-        birthDatePicker.setPromptText("Date of birth");
-        birthDatePicker.getStyleClass().add("text-input");
-        birthDatePicker.setMaxWidth(Double.MAX_VALUE);
-        TextField citizenshipField = UiHelper.textField("e.g. Filipino");
-        TextField tinField = UiHelper.textField("Tax Identification Number");
+        addSectionLabel(grid, "ACCOUNT", 0, 0);
+        addField(grid, fieldBox("Full name", fullNameField), 0, 1, 0.5);
+        addField(grid, fieldBox("Username", usernameField), 1, 1, 0.5);
+        addField(grid, fieldBox("Password", passwordField), 0, 2, 0.5);
+        addField(grid, fieldBox("Confirm password", confirmField), 1, 2, 0.5);
+        addSectionLabel(grid, "PERSONAL INFORMATION", 0, 3);
+        addField(grid, fieldBox("Date of birth (YYYY-MM-DD)", birthDateField), 0, 4, 0.5);
+        addField(grid, fieldBox("Citizenship", citizenshipField), 1, 4, 0.5);
+        addField(grid, fieldBox("TIN", tinField), 0, 5, 0.5);
+        addField(grid, fieldBox("Residential address", addressField), 1, 5, 0.5);
 
-        for (TextField field : new TextField[]{fullNameField, usernameField, addressField, citizenshipField, tinField}) {
-            field.setMaxWidth(Double.MAX_VALUE);
-        }
-        passwordField.setMaxWidth(Double.MAX_VALUE);
-        confirmField.setMaxWidth(Double.MAX_VALUE);
+        JLabel errorLabel = new JLabel(" ");
+        errorLabel.setFont(UiHelper.boldFont());
+        errorLabel.setForeground(UiHelper.ERROR);
+        errorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        Callback<DatePicker, DateCell> dayCellFactory = picker -> new DateCell() {
-            @Override
-            public void updateItem(LocalDate item, boolean empty) {
-                super.updateItem(item, empty);
-                setDisable(item.isAfter(LocalDate.now()));
-            }
-        };
-        birthDatePicker.setDayCellFactory(dayCellFactory);
+        JButton backButton = UiHelper.secondaryButton("BACK TO LOG IN");
+        backButton.setPreferredSize(new Dimension(150, 30));
+        backButton.addActionListener(e -> app.showLogin());
 
-        Label errorLabel = new Label();
-        errorLabel.getStyleClass().add("error-text");
-        errorLabel.setWrapText(true);
-
-        Button registerButton = UiHelper.primaryButton("Register");
-        registerButton.setMaxWidth(Double.MAX_VALUE);
-        registerButton.setOnAction(e -> {
+        JButton registerButton = UiHelper.primaryButton("REGISTER");
+        registerButton.setPreferredSize(new Dimension(130, 30));
+        registerButton.addActionListener(e -> {
             if (isBlank(fullNameField) || isBlank(usernameField) || isBlank(addressField)
-                    || isBlank(citizenshipField) || isBlank(tinField)
-                    || passwordField.getText() == null || passwordField.getText().isEmpty()
-                    || birthDatePicker.getValue() == null) {
+                    || isBlank(citizenshipField) || isBlank(tinField) || isBlank(birthDateField)
+                    || passwordField.getPassword().length == 0) {
                 errorLabel.setText("Please fill in all fields, including your date of birth.");
                 return;
             }
-            if (!passwordField.getText().equals(confirmField.getText())) {
+            LocalDate birthDate;
+            try {
+                birthDate = LocalDate.parse(birthDateField.getText().trim());
+            } catch (DateTimeParseException ex) {
+                errorLabel.setText("Enter date of birth as YYYY-MM-DD (for example 2000-01-31).");
+                return;
+            }
+            if (birthDate.isAfter(LocalDate.now())) {
+                errorLabel.setText("Date of birth cannot be in the future.");
+                return;
+            }
+            String password = new String(passwordField.getPassword());
+            if (!password.equals(new String(confirmField.getPassword()))) {
                 errorLabel.setText("Passwords do not match.");
                 return;
             }
             try {
                 app.getAuthService().registerApplicant(
-                        usernameField.getText(), passwordField.getText(),
+                        usernameField.getText(), password,
                         fullNameField.getText(), addressField.getText(),
-                        birthDatePicker.getValue(), citizenshipField.getText(), tinField.getText());
+                        birthDate, citizenshipField.getText(), tinField.getText());
                 UiHelper.showInfo("Account created", "Your applicant account has been created. Please log in.");
                 app.showLogin();
             } catch (ValidationException | IllegalArgumentException ex) {
@@ -117,77 +136,109 @@ public class RegisterView extends StackPane {
             }
         });
 
-        Button backButton = UiHelper.secondaryButton("Back to log in");
-        backButton.setOnAction(e -> app.showLogin());
+        JPanel buttons = new JPanel(new BorderLayout());
+        buttons.setOpaque(false);
+        buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
+        buttons.setMaximumSize(new Dimension(Integer.MAX_VALUE, 32));
+        buttons.add(backButton, BorderLayout.WEST);
+        buttons.add(registerButton, BorderLayout.EAST);
 
-        GridPane grid = new GridPane();
-        grid.setHgap(16);
-        grid.setVgap(12);
-        ColumnConstraints col1 = new ColumnConstraints();
-        col1.setPercentWidth(50);
-        col1.setHgrow(Priority.ALWAYS);
-        ColumnConstraints col2 = new ColumnConstraints();
-        col2.setPercentWidth(50);
-        col2.setHgrow(Priority.ALWAYS);
-        grid.getColumnConstraints().addAll(col1, col2);
+        card.add(title);
+        card.add(Box.createVerticalStrut(4));
+        card.add(formSub);
+        card.add(Box.createVerticalStrut(8));
+        card.add(modeNote);
+        card.add(Box.createVerticalStrut(10));
+        card.add(grid);
+        card.add(Box.createVerticalStrut(6));
+        card.add(errorLabel);
+        card.add(Box.createVerticalStrut(8));
+        card.add(buttons);
+        Dimension pref = card.getPreferredSize();
+        card.setPreferredSize(new Dimension(820, pref.height));
+        card.setMaximumSize(new Dimension(820, pref.height));
 
-        Label accountLabel = new Label("ACCOUNT");
-        accountLabel.getStyleClass().add("section-label");
-        grid.add(accountLabel, 0, 0, 2, 1);
-        grid.add(fieldBox("Full name", fullNameField), 0, 1);
-        grid.add(fieldBox("Username", usernameField), 1, 1);
-        grid.add(fieldBox("Password", passwordField), 0, 2);
-        grid.add(fieldBox("Confirm password", confirmField), 1, 2);
+        GridBagConstraints wrap = new GridBagConstraints();
+        wrap.insets = new Insets(12, 18, 18, 18);
+        wrapper.add(card, wrap);
 
-        Label personalLabel = new Label("PERSONAL INFORMATION");
-        personalLabel.getStyleClass().add("section-label");
-        personalLabel.setPadding(new Insets(6, 0, 0, 0));
-        grid.add(personalLabel, 0, 3, 2, 1);
-        grid.add(fieldBox("Date of birth", birthDatePicker), 0, 4);
-        grid.add(fieldBox("Citizenship", citizenshipField), 1, 4);
-        grid.add(fieldBox("TIN", tinField), 0, 5);
-        grid.add(fieldBox("Residential address", addressField), 1, 5);
-
-        Label modeNote = new Label(app.isRemoteConnected()
-                ? "Server mode · account stored on " + app.getConnectionDescription().replace("Connected to server ", "")
-                : "Local mode · account stored on this device");
-        modeNote.getStyleClass().add("hint-text");
-
-        HBox buttons = new HBox(10, backButton, registerButton);
-        HBox.setHgrow(registerButton, Priority.ALWAYS);
-
-        VBox card = new VBox(12, title, formSub, modeNote, grid, errorLabel, buttons);
-        card.getStyleClass().addAll("card", "landing-card");
-        card.setPadding(new Insets(24, 28, 24, 28));
-        card.setPrefWidth(820);
-        card.setMaxWidth(820);
-
-        StackPane cardWrap = new StackPane(card);
-        cardWrap.setPadding(new Insets(10, 24, 24, 24));
-        StackPane.setAlignment(card, Pos.TOP_CENTER);
-
-        ScrollPane scroll = new ScrollPane(cardWrap);
-        scroll.setFitToWidth(true);
-        scroll.getStyleClass().add("landing-scroll");
-
-        Region overlay = new Region();
-        overlay.getStyleClass().add("auth-overlay");
-
-        BorderPane layout = new BorderPane();
-        layout.setTop(topBar);
-        layout.setCenter(scroll);
-
-        getChildren().addAll(overlay, layout);
+        JScrollPane scroll = new JScrollPane(wrapper,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(UiHelper.BG);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        add(scroll, BorderLayout.CENTER);
     }
 
-    private static VBox fieldBox(String label, javafx.scene.Node control) {
-        VBox box = UiHelper.labelledField(label, control);
-        box.setMaxWidth(Double.MAX_VALUE);
-        GridPane.setHgrow(box, Priority.ALWAYS);
+    private JPanel buildTopBar(MainApp app) {
+        JPanel bar = new JPanel(new BorderLayout());
+        bar.setBackground(new Color(0xF4F4F4));
+        bar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xBCBCBC)),
+                BorderFactory.createEmptyBorder(10, 24, 10, 24)));
+        bar.setPreferredSize(new Dimension(0, 64));
+
+        JPanel brand = new JPanel(new FlowLayout(FlowLayout.LEFT, 14, 0));
+        brand.setOpaque(false);
+        brand.add(UiHelper.logoLabel(138));
+        JSeparator sep = new JSeparator(SwingConstants.VERTICAL);
+        sep.setPreferredSize(new Dimension(1, 30));
+        sep.setForeground(new Color(0xBCBCBC));
+        brand.add(sep);
+        JLabel title = new JLabel("BUSINESS NAME REGISTRATION SYSTEM");
+        title.setFont(UiHelper.boldFont(15f));
+        title.setForeground(UiHelper.TEXT);
+        brand.add(title);
+        bar.add(brand, BorderLayout.WEST);
+
+        JButton homeButton = UiHelper.secondaryButton("HOME");
+        homeButton.setPreferredSize(new Dimension(90, 30));
+        homeButton.addActionListener(e -> app.showLogin());
+        JButton loginButton = UiHelper.primaryButton("LOG IN");
+        loginButton.setPreferredSize(new Dimension(90, 30));
+        loginButton.addActionListener(e -> app.showLogin());
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+        actions.add(homeButton);
+        actions.add(loginButton);
+        bar.add(actions, BorderLayout.EAST);
+        return bar;
+    }
+
+    private static void addSectionLabel(JPanel grid, String text, int x, int y) {
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.gridx = x;
+        gc.gridy = y;
+        gc.gridwidth = 2;
+        gc.weightx = 1;
+        gc.fill = GridBagConstraints.HORIZONTAL;
+        gc.anchor = GridBagConstraints.WEST;
+        gc.insets = new Insets(y == 0 ? 0 : 8, 4, 2, 4);
+        JLabel label = new JLabel(text);
+        label.setFont(UiHelper.boldFont(11f));
+        label.setForeground(new Color(0x333333));
+        grid.add(label, gc);
+    }
+
+    private static void addField(JPanel grid, JComponent field, int x, int y, double weightx) {
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.gridx = x;
+        gc.gridy = y;
+        gc.weightx = weightx;
+        gc.fill = GridBagConstraints.HORIZONTAL;
+        gc.anchor = GridBagConstraints.NORTHWEST;
+        gc.insets = new Insets(4, 4, 4, 4);
+        grid.add(field, gc);
+    }
+
+    private static JPanel fieldBox(String label, JComponent control) {
+        JPanel box = UiHelper.labelledField(label, control);
+        box.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
         return box;
     }
 
-    private static boolean isBlank(TextField field) {
+    private static boolean isBlank(JTextField field) {
         return field.getText() == null || field.getText().isBlank();
     }
 }

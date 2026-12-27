@@ -1,6 +1,6 @@
 # DTI Business Name Registration System
 
-A JavaFX desktop application (course project) for registering a **sole proprietorship**
+A Java Swing desktop application (course project) for registering a **sole proprietorship**
 business name with the Philippine Department of Trade and Industry (DTI).
 
 **Status: complete (Phases 1–7).** See `docs/FINAL_GUIDE.md` for the full run/test/defence guide.
@@ -19,11 +19,11 @@ business name with the Philippine Department of Trade and Industry (DTI).
   admin on another. See `docs/NETWORKING.md`. Single-device local mode still works as before.
 
 ## Tech stack
-Java 25+ · JavaFX 21 (built in code, no FXML) · Maven · one external CSS file · JUnit 5
+Java 25+ · Java Swing (built in code, classic Metal/Ocean look) · Maven · no external UI library · JUnit 5
 
 ## Build & run
 ```powershell
-mvn javafx:run   # GUI
+mvn compile exec:java   # GUI
 mvn test         # 36 tests: model + text storage/format + networking
 ```
 Requires JDK 25+ and Maven 3.9+ on PATH. Delete `data/dti-data.txt` to reset all data.
@@ -40,7 +40,7 @@ For a two-PC demo, edit the `SERVER_IP` line in `NetworkSettings.java`
 - `service` — business rules (auth, applications, payments/renewals, staff review)
 - `data` — `AppDatabase` + `DataStore` (plain-text file storage)
 - `network` — `NetworkSettings` (IP/port), `DTIServer`/`ServerMain`, `DTIClient`, remote services
-- `ui` — `MainApp` navigation, sidebar shell, login/register,
+- `ui` - `MainApp` controller, NetBeans JFrame Forms `LoginFrame` and `MainFrame` (with `.form` files), `RegisterView`,
   `applicant/` screens, `staff/` screens, `components/` (badges, step indicator, helpers)
 
 Docs: `docs/PHASE1_DESIGN.md` (final design + fixes vs. the PDF UML) ·
@@ -50,4 +50,3 @@ Docs: `docs/PHASE1_DESIGN.md` (final design + fixes vs. the PDF UML) ·
 
 ## Credits
 - Official DTI logo: Department of Trade and Industry Philippines website (dti.gov.ph), used for this coursework demo.
-- Login background: "Stunning Makati City Skyline at Night" by Busalpa Ernest, Pexels (free license) — bundled locally as `src/main/resources/images/login-bg.jpg`.

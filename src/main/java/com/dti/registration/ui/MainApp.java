@@ -4,10 +4,8 @@ import com.dti.registration.data.DataStore;
 import com.dti.registration.data.DataStorageException;
 import com.dti.registration.model.Applicant;
 import com.dti.registration.model.Business;
-// NOTE: com.dti.registration.model.Application is intentionally NOT imported here.
-// This class extends javafx.application.Application, and the fully-qualified
-// model type is used in method signatures below to avoid the name clash.
 import com.dti.registration.model.DTIStaff;
+import com.dti.registration.model.User;
 import com.dti.registration.network.DTIClient;
 import com.dti.registration.network.NetworkSettings;
 import com.dti.registration.network.RemoteApplicationService;
@@ -33,28 +31,27 @@ import com.dti.registration.ui.applicant.PaymentView;
 import com.dti.registration.ui.applicant.RenewalView;
 import com.dti.registration.ui.components.UiHelper;
 import com.dti.registration.ui.staff.StaffApplicationsView;
-import com.dti.registration.ui.staff.StaffReviewView;
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
+
+import javax.swing.JComponent;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import javax.swing.plaf.metal.MetalLookAndFeel;
+import javax.swing.plaf.metal.OceanTheme;
+import java.awt.Font;
 
 /**
  * Entry point of the DTI Business Name Registration System.
  *
- * <p>Run with {@code mvn javafx:run}. Architecture in one paragraph:
- * this class owns the single shared {@link DataStore} and the four services,
- * keeps the JavaFX {@link Stage}, and provides one {@code showXxx(...)}
- * navigation method per screen. Views never create services themselves —
- * they receive this app and call the service methods, which is what keeps
- * the UI layer thin and the business rules testable without a window.</p>
- *
- * <p>There is NO FXML anywhere: every screen is built in code and styled by
- * the single external stylesheet {@code /css/styles.css}.</p>
+ * <p>Run with {@code mvn compile exec:java} or NetBeans "Run Project".
+ * This class owns the shared {@link DataStore}, the four services, and the
+ * navigation methods. The windows themselves are the NetBeans JFrame Forms
+ * {@link LoginFrame} and {@link MainFrame}; the inner screens are JPanels
+ * placed inside MainFrame's content area.</p>
  */
-public class MainApp extends Application {
+public class MainApp {
 
-    private Stage stage;
-    private Scene scene;
+    private LoginFrame loginFrame;
+    private MainFrame mainFrame;
 
     private final Session session = new Session();
 
@@ -65,7 +62,7 @@ public class MainApp extends Application {
     private ReviewService localReviewService;
 
     // Current services used by the views: local impls, or remote impls after
-    // a successful "Connect to server" on the login screen (networking addition).
+    // a successful "Connect to server" on the login screen.
     private AuthService authService;
     private ApplicationService applicationService;
     private PaymentService paymentService;
@@ -73,9 +70,12 @@ public class MainApp extends Application {
     private DTIClient remoteClient;
     private String startupConnectionError;
 
-    @Override
-    public void start(Stage primaryStage) {
-        this.stage = primaryStage;
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new MainApp().start());
+    }
+
+    public void start() {
+        configureLookAndFeel();
 
         try {
             DataStore dataStore = new DataStore();
@@ -99,99 +99,122 @@ public class MainApp extends Application {
             }
         }
 
-        stage.setTitle("DTI Business Name Registration System");
-        scene = new Scene(new LoginView(this), 1280, 800);
-        String css = getClass().getResource("/css/styles.css") != null
-                ? getClass().getResource("/css/styles.css").toExternalForm()
-                : null;
-        if (css != null) {
-            scene.getStylesheets().add(css);
+        showLogin();
+    }
+
+    /** Selects the classic Metal/Ocean Swing look and plain system fonts. */
+    private static void configureLookAndFeel() {
+        try {
+            MetalLookAndFeel.setCurrentTheme(new OceanTheme());
+            UIManager.setLookAndFeel(new MetalLookAndFeel());
+        } catch (Exception ignored) {
+            // Fall back to the default cross-platform look and feel.
         }
-        stage.setScene(scene);
-        stage.setMinWidth(1024);
-        stage.setMinHeight(640);
-        stage.show();
+        Font base = new Font("Tahoma", Font.PLAIN, 12);
+        Font bold = base.deriveFont(Font.BOLD);
+        String[] baseKeys = {
+                "Label.font", "RadioButton.font", "CheckBox.font", "ToggleButton.font",
+                "TextField.font", "PasswordField.font", "TextArea.font", "TextPane.font",
+                "ComboBox.font", "Table.font", "TableHeader.font", "TitledBorder.font",
+                "ToolTip.font", "OptionPane.messageFont", "OptionPane.buttonFont"
+        };
+        for (String key : baseKeys) {
+            UIManager.put(key, base);
+        }
+        UIManager.put("Button.font", bold);
+        UIManager.put("TableHeader.font", bold);
+        UIManager.put("TitledBorder.font", base.deriveFont(Font.BOLD, 11f));
     }
 
-    public static void main(String[] args) {
-        launch(args);
-    }
-
-    // ----- Navigation: one show-method per screen -----
+    // ----- Navigation -----
 
     public void showLogin() {
-        setRoot(new LoginView(this));
+        if (mainFrame != null) {
+            mainFrame.dispose();
+            mainFrame = null;
+        }
+        if (loginFrame != null) {
+            loginFrame.dispose();
+            loginFrame = null;
+        }
+        loginFrame = new LoginFrame(this);
+        loginFrame.setLocationRelativeTo(null);
+        loginFrame.setVisible(true);
     }
 
     public void showRegister() {
-        setRoot(new RegisterView(this));
+        if (loginFrame == null || !loginFrame.isDisplayable()) {
+            if (loginFrame != null) {
+                loginFrame.dispose();
+            }
+            loginFrame = new LoginFrame(this);
+            loginFrame.setLocationRelativeTo(null);
+            loginFrame.setVisible(true);
+        }
+        loginFrame.showRegisterView(new RegisterView(this));
     }
 
-    // Logged-in screens are content views wrapped in the sidebar shell here,
-    // so each view class only has to build its own page content.
+    // Logged-in screens are placed inside MainFrame's content area.
 
     public void showApplicantDashboard(Applicant applicant) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_DASHBOARD,
-                new ApplicantDashboardView(this, applicant)));
+        showMain(applicant, MainFrame.KEY_DASHBOARD, new ApplicantDashboardView(this, applicant));
     }
 
     public void showBusinessTypeSelection(Applicant applicant) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_NEW_APPLICATION,
-                new BusinessTypeSelectionView(this, applicant)));
+        showMain(applicant, MainFrame.KEY_NEW_APPLICATION, new BusinessTypeSelectionView(this, applicant));
     }
 
     public void showApplicationForm(Applicant applicant, Business business) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_NEW_APPLICATION,
-                new ApplicationFormView(this, applicant, business)));
+        showMain(applicant, MainFrame.KEY_NEW_APPLICATION, new ApplicationFormView(this, applicant, business));
     }
 
     public void showPayment(Applicant applicant, com.dti.registration.model.Application application) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_MY_APPLICATIONS,
-                new PaymentView(this, applicant, application)));
+        showMain(applicant, MainFrame.KEY_MY_APPLICATIONS, new PaymentView(this, applicant, application));
     }
 
     public void showApplicationStatus(Applicant applicant) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_MY_APPLICATIONS,
-                new ApplicationStatusView(this, applicant)));
+        showMain(applicant, MainFrame.KEY_MY_APPLICATIONS, new ApplicationStatusView(this, applicant));
     }
 
     /** Application status focused on one application (used after paying). */
     public void showApplicationStatus(Applicant applicant, String focusApplicationId) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_MY_APPLICATIONS,
-                new ApplicationStatusView(this, applicant, focusApplicationId)));
+        showMain(applicant, MainFrame.KEY_MY_APPLICATIONS,
+                new ApplicationStatusView(this, applicant, focusApplicationId));
     }
 
     public void showCertificates(Applicant applicant) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_MY_CERTIFICATES,
-                new CertificatesView(this, applicant)));
+        showMain(applicant, MainFrame.KEY_MY_CERTIFICATES, new CertificatesView(this, applicant));
     }
 
     public void showCertificate(Applicant applicant, com.dti.registration.model.Application application) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_MY_CERTIFICATES,
-                new CertificateView(this, applicant, application)));
+        showMain(applicant, MainFrame.KEY_MY_CERTIFICATES, new CertificateView(this, applicant, application));
     }
 
     public void showRenewal(Applicant applicant, com.dti.registration.model.Application application) {
-        setRoot(new MainLayout(this, applicant, MainLayout.KEY_MY_CERTIFICATES,
-                new RenewalView(this, applicant, application)));
+        showMain(applicant, MainFrame.KEY_MY_CERTIFICATES, new RenewalView(this, applicant, application));
     }
 
     public void showStaffApplications(DTIStaff staff) {
-        setRoot(new MainLayout(this, staff, MainLayout.KEY_STAFF_APPLICATIONS,
-                new StaffApplicationsView(this, staff)));
+        showMain(staff, MainFrame.KEY_STAFF_APPLICATIONS, new StaffApplicationsView(this, staff));
     }
 
+    /** Staff review is shown beside the applications table, focused on one row. */
     public void showStaffReview(DTIStaff staff, com.dti.registration.model.Application application) {
-        setRoot(new MainLayout(this, staff, MainLayout.KEY_STAFF_APPLICATIONS,
-                new StaffReviewView(this, staff, application)));
+        showMain(staff, MainFrame.KEY_STAFF_APPLICATIONS,
+                new StaffApplicationsView(this, staff, application.getApplicationId()));
     }
 
-    private void setRoot(javafx.scene.Parent root) {
-        if (scene == null) {
-            scene = new Scene(root, 1280, 800);
-            stage.setScene(scene);
+    private void showMain(User user, String activeKey, JComponent content) {
+        if (loginFrame != null) {
+            loginFrame.dispose();
+            loginFrame = null;
+        }
+        if (mainFrame == null || !mainFrame.isDisplayable()) {
+            mainFrame = new MainFrame(this, user, activeKey, content);
+            mainFrame.setLocationRelativeTo(null);
+            mainFrame.setVisible(true);
         } else {
-            scene.setRoot(root);
+            mainFrame.showContent(activeKey, content);
         }
     }
 
@@ -207,10 +230,10 @@ public class MainApp extends Application {
     }
 
     /**
-     * Connects to a {@code DTIServer} (see the {@code network} package) and swaps
-     * the current services to their remote implementations. The connection is
-     * tested with a ping first; on failure a friendly {@link ValidationException}
-     * is thrown and the app stays in local mode.
+     * Connects to a {@code DTIServer} and swaps the current services to their
+     * remote implementations. The connection is tested with a ping first; on
+     * failure a friendly {@link ValidationException} is thrown and the app
+     * stays in local mode.
      */
     public void connectToServer(String host, int port) {
         DTIClient client = new DTIClient(host, port);

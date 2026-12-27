@@ -6,6 +6,6 @@
  * {@code AuthService}, {@code ApplicationService}, {@code PaymentService},
  * {@code ReviewService}, and {@code ValidationException} for friendly,
  * user-facing error messages. Services talk to the {@code data} package
- * and never to JavaFX controls.</p>
+ * and never to UI controls.</p>
  */
 package com.dti.registration.service;

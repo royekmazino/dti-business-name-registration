@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- NetBeans "Run Project" (F6) action: compile, then launch the JavaFX app. -->
+<!-- NetBeans "Run Project" (F6) action: compile, then launch the Swing app. -->
 <actions>
     <action>
         <actionName>run</actionName>
         <goals>
-            <goal>process-classes</goal>
-            <goal>javafx:run</goal>
+            <goal>compile</goal>
+            <goal>exec:java</goal>
         </goals>
     </action>
 </actions>
