@@ -100,7 +100,7 @@ public class MainApp extends Application {
         }
 
         stage.setTitle("DTI Business Name Registration System");
-        scene = new Scene(new LoginView(this), 1100, 720);
+        scene = new Scene(new LoginView(this), 1280, 800);
         String css = getClass().getResource("/css/styles.css") != null
                 ? getClass().getResource("/css/styles.css").toExternalForm()
                 : null;
@@ -108,8 +108,8 @@ public class MainApp extends Application {
             scene.getStylesheets().add(css);
         }
         stage.setScene(scene);
-        stage.setMinWidth(900);
-        stage.setMinHeight(600);
+        stage.setMinWidth(1024);
+        stage.setMinHeight(640);
         stage.show();
     }
 
@@ -188,7 +188,7 @@ public class MainApp extends Application {
 
     private void setRoot(javafx.scene.Parent root) {
         if (scene == null) {
-            scene = new Scene(root, 1100, 720);
+            scene = new Scene(root, 1280, 800);
             stage.setScene(scene);
         } else {
             scene.setRoot(root);

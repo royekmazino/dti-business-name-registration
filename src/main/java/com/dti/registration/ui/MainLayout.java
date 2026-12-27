@@ -37,11 +37,7 @@ public class MainLayout extends BorderPane {
         // ----- Sidebar (official logo, user card, menu) -----
         VBox sidebar = new VBox(10);
         sidebar.getStyleClass().add("sidebar");
-        sidebar.setPadding(new Insets(20, 16, 18, 16));
-
-        Label agency = new Label("DEPARTMENT OF TRADE AND INDUSTRY");
-        agency.getStyleClass().add("sidebar-agency");
-        agency.setWrapText(true);
+        sidebar.setPadding(new Insets(18, 14, 16, 14));
 
         Label appTitle = new Label("Business Name\nRegistration System");
         appTitle.getStyleClass().add("sidebar-title");
@@ -68,7 +64,7 @@ public class MainLayout extends BorderPane {
         menuLabel.getStyleClass().add("sidebar-section-label");
 
         sidebar.getChildren().addAll(
-                UiHelper.logoPlate(205), agency, appTitle, userBox, new Separator(), menuLabel);
+                UiHelper.logoPlate(195), appTitle, userBox, new Separator(), menuLabel);
 
         if (user instanceof Applicant applicant) {
             sidebar.getChildren().addAll(
@@ -89,10 +85,6 @@ public class MainLayout extends BorderPane {
         modeNote.getStyleClass().add("sidebar-note");
         modeNote.setWrapText(true);
 
-        Label demoNote = new Label("Coursework demo\nSimulated payments only");
-        demoNote.getStyleClass().add("sidebar-note");
-        demoNote.setWrapText(true);
-
         Button logoutButton = UiHelper.secondaryButton("Log out");
         logoutButton.setMaxWidth(Double.MAX_VALUE);
         logoutButton.setOnAction(e -> {
@@ -103,7 +95,7 @@ public class MainLayout extends BorderPane {
                 app.showLogin();
             }
         });
-        sidebar.getChildren().addAll(modeNote, demoNote, logoutButton);
+        sidebar.getChildren().addAll(modeNote, logoutButton);
         setLeft(sidebar);
 
         // ----- Content (scrolls when the window is small, stretches when large) -----

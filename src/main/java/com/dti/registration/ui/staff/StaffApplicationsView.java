@@ -17,6 +17,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -37,22 +38,23 @@ public class StaffApplicationsView extends VBox {
     private final DTIStaff staff;
     private final TableView<Application> table = new TableView<>();
     private final ComboBox<String> statusFilter = new ComboBox<>();
-    private final TextField searchField = UiHelper.textField("Search applicant, business name, or application ID...");
+    private final TextField searchField = UiHelper.textField("Search applications...");
     private final Label countsLabel = new Label();
 
     public StaffApplicationsView(MainApp app, DTIStaff staff) {
         this.app = app;
         this.staff = staff;
         setSpacing(16);
-        setPadding(new Insets(24));
+        setPadding(new Insets(22, 24, 24, 24));
 
         statusFilter.getItems().addAll("All", "Pending", "Approved", "Rejected");
         statusFilter.setValue("All");
         statusFilter.getStyleClass().add("text-input");
+        statusFilter.setPrefWidth(125);
 
         countsLabel.getStyleClass().add("hint-text");
 
-        Button reviewButton = UiHelper.primaryButton("Review details");
+        Button reviewButton = UiHelper.primaryButton("Review");
         reviewButton.setDisable(true);
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) ->
                 reviewButton.setDisable(selected == null));
@@ -75,14 +77,14 @@ public class StaffApplicationsView extends VBox {
         refreshButton.setOnAction(e -> refreshTable());
 
         HBox filters = new HBox(10, statusFilter, searchField, reviewButton, refreshButton);
-        searchField.setPrefWidth(360);
+        HBox.setHgrow(searchField, Priority.ALWAYS);
+        table.setPrefHeight(430);
 
         getChildren().addAll(
-                UiHelper.pageHeader("Applications for review",
-                        "Logged in as " + staff.getUsername() + " (" + staff.getPosition() + "). "
-                                + "Applications awaiting payment cannot be decided yet."),
+                UiHelper.pageHeader("Applications",
+                        "Signed in as " + staff.getUsername() + " · unpaid applications cannot be decided yet."),
                 countsLabel,
-                UiHelper.card(UiHelper.cardTitle("All applications"), filters, table));
+                UiHelper.card(filters, table));
     }
 
     private void buildColumns() {
@@ -138,8 +140,8 @@ public class StaffApplicationsView extends VBox {
         long pendingCount = all.stream().filter(a -> a.getStatus() == ApplicationStatus.PENDING).count();
         long pendingUnpaid = all.stream()
                 .filter(a -> a.getStatus() == ApplicationStatus.PENDING && !a.isPaid()).count();
-        countsLabel.setText(all.size() + " application(s) total  ·  " + pendingCount
-                + " pending" + (pendingUnpaid > 0 ? " (" + pendingUnpaid + " awaiting payment)" : ""));
+        countsLabel.setText(all.size() + " total  ·  " + pendingCount + " pending"
+                + (pendingUnpaid > 0 ? " · " + pendingUnpaid + " unpaid" : ""));
 
         table.getItems().clear();
         for (Application application : all) {

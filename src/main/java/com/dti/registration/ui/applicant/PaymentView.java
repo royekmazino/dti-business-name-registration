@@ -12,37 +12,38 @@ import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /**
- * Step 3 of the registration wizard (Phase 5): pay the registration fee.
- *
- * <p>The breakdown uses the single sources of truth: the scope fee comes from
- * {@code TerritorialScope} (via the business) and the stamp tax from
- * {@code Payment.DOCUMENTARY_STAMP_TAX}. Payment itself is simulated by
- * PaymentService — choosing a method records the payment instantly.</p>
+ * Step 3 of the registration wizard: review the fee breakdown and record
+ * the simulated payment.
  */
 public class PaymentView extends VBox {
 
     public PaymentView(MainApp app, Applicant applicant, Application application) {
         setSpacing(16);
-        setPadding(new Insets(24));
+        setPadding(new Insets(22, 24, 24, 24));
 
         double fee = application.getBusiness().getTerritorialScope().getFee();
         double stamp = Payment.DOCUMENTARY_STAMP_TAX;
         boolean alreadyPaid = application.isPaid();
 
-        Label breakdown = new Label(
-                "Registration fee (" + application.getBusiness().getTerritorialScope().getDisplayName() + "):  "
-                        + UiHelper.money(fee) + "\n"
-                        + "Documentary stamp tax:  " + UiHelper.money(stamp) + "\n"
-                        + "Total to pay:  " + UiHelper.money(fee + stamp));
-        breakdown.getStyleClass().add("readonly-value");
+        VBox amountsCard = UiHelper.card(
+                UiHelper.cardTitle("Amount due"),
+                UiHelper.amountRow("Registration fee ("
+                        + application.getBusiness().getTerritorialScope().getDisplayName() + ")",
+                        UiHelper.money(fee), false),
+                UiHelper.amountRow("Documentary stamp tax", UiHelper.money(stamp), false),
+                UiHelper.amountRow("Total to pay", UiHelper.money(fee + stamp), true));
+        amountsCard.setPrefWidth(360);
+        amountsCard.setMinWidth(320);
 
         ToggleGroup methodGroup = new ToggleGroup();
-        VBox methodOptions = new VBox(6);
+        VBox methodOptions = new VBox(8);
         for (PaymentMethod method : PaymentMethod.values()) {
             RadioButton radio = new RadioButton(method.getDisplayName());
             radio.setUserData(method);
@@ -50,12 +51,13 @@ public class PaymentView extends VBox {
             methodOptions.getChildren().add(radio);
         }
         methodGroup.selectToggle(methodOptions.getChildren().isEmpty() ? null
-                : ((javafx.scene.control.Toggle) methodOptions.getChildren().get(0)));
+                : (Toggle) methodOptions.getChildren().get(0));
 
-        Label simulatedNote = new Label("This is a simulated payment for coursework - no real charge will be made.");
+        Label simulatedNote = new Label("Simulated payment — no real charge.");
         simulatedNote.getStyleClass().add("hint-text");
 
         Button payButton = UiHelper.primaryButton("Pay " + UiHelper.money(fee + stamp));
+        payButton.setMaxWidth(Double.MAX_VALUE);
         payButton.setDisable(alreadyPaid);
         payButton.setOnAction(e -> {
             PaymentMethod chosen = (PaymentMethod) methodGroup.getSelectedToggle().getUserData();
@@ -68,8 +70,7 @@ public class PaymentView extends VBox {
                 Payment payment = app.getPaymentService().payInitial(application, chosen);
                 UiHelper.showInfo("Payment recorded",
                         "Payment successful (simulated).\nReference: " + payment.getReferenceNo()
-                                + "\nAmount: " + UiHelper.money(payment.computeTotal())
-                                + "\n\nYour application will now be reviewed by DTI staff.");
+                                + "\nAmount: " + UiHelper.money(payment.computeTotal()));
                 app.showApplicationStatus(applicant, application.getApplicationId());
             } catch (ValidationException | IllegalArgumentException ex) {
                 UiHelper.showError("Payment failed", ex.getMessage());
@@ -77,29 +78,33 @@ public class PaymentView extends VBox {
         });
 
         Button statusButton = UiHelper.secondaryButton("View application status");
+        statusButton.setMaxWidth(Double.MAX_VALUE);
         statusButton.setOnAction(e -> app.showApplicationStatus(applicant, application.getApplicationId()));
 
         Label paidNote = new Label(alreadyPaid
-                ? "Already paid. Reference: " + application.getInitialPayment().getReferenceNo()
-                + " on " + application.getInitialPayment().getPaymentDate()
-                + " (" + UiHelper.money(application.getInitialPayment().computeTotal()) + ")."
+                ? "Paid · Ref " + application.getInitialPayment().getReferenceNo()
+                + " · " + application.getInitialPayment().getPaymentDate()
                 : "");
         paidNote.getStyleClass().add(alreadyPaid ? "success-text" : "hint-text");
         paidNote.setWrapText(true);
 
-        HBox buttons = new HBox(10, payButton, statusButton);
+        VBox paymentCard = UiHelper.card(
+                UiHelper.cardTitle("Payment method"),
+                UiHelper.labelledField("Choose a method", methodOptions),
+                simulatedNote,
+                paidNote,
+                payButton,
+                statusButton);
+        HBox.setHgrow(paymentCard, Priority.ALWAYS);
+
+        HBox columns = new HBox(16, amountsCard, paymentCard);
+        columns.setFillHeight(true);
 
         getChildren().addAll(
-                UiHelper.pageHeader("Pay the registration fee",
-                        "Application " + application.getApplicationId() + " - "
+                UiHelper.pageHeader("Payment",
+                        "Application " + application.getApplicationId() + " · "
                                 + String.join(", ", application.getProposedNames())),
                 StepIndicator.forRegistration(2),
-                UiHelper.card(
-                        UiHelper.cardTitle("Amount due"),
-                        breakdown,
-                        UiHelper.labelledField("Payment method", methodOptions),
-                        simulatedNote,
-                        paidNote,
-                        buttons));
+                columns);
     }
 }

@@ -7,23 +7,25 @@ import com.dti.registration.ui.MainApp;
 import com.dti.registration.ui.components.StatusBadge;
 import com.dti.registration.ui.components.StepIndicator;
 import com.dti.registration.ui.components.UiHelper;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.util.List;
 
 /**
- * "Application status" screen (Phase 5): a table of the applicant's
- * applications; selecting a row shows full details and the next action
- * (Pay / View Certificate / Renew). {@code focusApplicationId} pre-selects
- * an application (used right after paying).
+ * "My applications" screen: a table of the applicant's applications;
+ * selecting a row shows compact details and the next action.
  */
 public class ApplicationStatusView extends VBox {
 
@@ -36,7 +38,7 @@ public class ApplicationStatusView extends VBox {
 
     public ApplicationStatusView(MainApp app, Applicant applicant, String focusApplicationId) {
         setSpacing(16);
-        setPadding(new Insets(24));
+        setPadding(new Insets(22, 24, 24, 24));
 
         List<Application> applications = app.getApplicationService().getApplicationsForApplicant(applicant);
 
@@ -60,8 +62,8 @@ public class ApplicationStatusView extends VBox {
         paymentCol.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().isPaid() ? "Paid" : "Unpaid"));
         TableColumn<Application, ApplicationStatus> statusCol = new TableColumn<>("Status");
-        statusCol.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<>(c.getValue().getStatus()));
-        statusCol.setCellFactory(col -> new javafx.scene.control.TableCell<>() {
+        statusCol.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getStatus()));
+        statusCol.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(ApplicationStatus status, boolean empty) {
                 super.updateItem(status, empty);
@@ -80,8 +82,9 @@ public class ApplicationStatusView extends VBox {
         table.getItems().addAll(applications);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_ALL_COLUMNS);
         if (applications.isEmpty()) {
-            table.setPlaceholder(new Label("No applications yet. Start a new registration from the Dashboard."));
+            table.setPlaceholder(new Label("No applications yet."));
         }
+        table.setPrefHeight(170);
 
         detailCard = UiHelper.card(UiHelper.cardTitle("Application details"));
         showPlaceholderDetail();
@@ -109,16 +112,15 @@ public class ApplicationStatusView extends VBox {
             table.getSelectionModel().selectFirst();
         }
 
-        // Refresh re-fetches from the server (network mode) or local data, so a
-        // decision made by staff on another device shows up here.
         Button refreshButton = UiHelper.secondaryButton("Refresh");
         refreshButton.setOnAction(e -> app.showApplicationStatus(applicant, focusedApplicationId));
+        VBox header = UiHelper.pageHeader("My applications", "Select an application to view details.");
+        HBox.setHgrow(header, Priority.ALWAYS);
+        HBox headerRow = new HBox(12, header, refreshButton);
+        headerRow.setAlignment(Pos.TOP_RIGHT);
 
         getChildren().addAll(
-                new HBox(12,
-                        UiHelper.pageHeader("My applications",
-                                "Track each application from payment to approval. Select a row for details."),
-                        refreshButton),
+                headerRow,
                 StepIndicator.forRegistration(3),
                 UiHelper.card(UiHelper.cardTitle("Your applications"), table),
                 detailCard);
@@ -127,51 +129,52 @@ public class ApplicationStatusView extends VBox {
     private void showPlaceholderDetail() {
         detailCard.getChildren().setAll(
                 UiHelper.cardTitle("Application details"),
-                new Label("Select an application above to see its details."));
+                new Label("Select an application to view details."));
     }
 
     private void showDetail(MainApp app, Applicant applicant, Application application) {
         detailCard.getChildren().clear();
         detailCard.getChildren().add(UiHelper.cardTitle("Application details"));
 
-        HBox heading = new HBox(10,
-                new Label(application.getApplicationId() + " - " + String.join(", ", application.getProposedNames())),
-                new StatusBadge(application.getStatus()));
+        Label names = new Label(String.join(" · ", application.getProposedNames()));
+        names.getStyleClass().add("info-value");
+        names.setWrapText(true);
+        HBox heading = new HBox(10, names, new StatusBadge(application.getStatus()));
+        heading.setAlignment(Pos.CENTER_LEFT);
         detailCard.getChildren().add(heading);
 
-        StringBuilder text = new StringBuilder();
-        text.append("Submitted: ").append(application.getDateSubmitted()).append("\n");
-        text.append("Business: ").append(application.getBusiness().getBusinessTypeLabel())
-                .append(" - ").append(application.getBusiness().getBusinessAddress()).append("\n");
-        text.append("Activity: ").append(application.getBusiness().getBusinessActivity()).append("\n");
-        text.append("Scope: ").append(application.getBusiness().getTerritorialScope().getDisplayName())
-                .append(" (").append(UiHelper.money(application.getBusiness().getTerritorialScope().getFee()))
-                .append(" + PHP 30.00 stamp tax)\n");
+        VBox rows = new VBox(6);
+        rows.getChildren().add(UiHelper.detailRow("Submitted", String.valueOf(application.getDateSubmitted())));
+        rows.getChildren().add(UiHelper.detailRow("Business",
+                application.getBusiness().getBusinessTypeLabel() + " · " + application.getBusiness().getBusinessAddress()));
+        rows.getChildren().add(UiHelper.detailRow("Activity", application.getBusiness().getBusinessActivity()));
+        rows.getChildren().add(UiHelper.detailRow("Scope",
+                application.getBusiness().getTerritorialScope().getDisplayName() + " · "
+                        + UiHelper.money(application.getBusiness().getTerritorialScope().getFee())
+                        + " + PHP 30.00 stamp"));
         if (application.getInitialPayment() != null) {
-            text.append("Payment: ").append(UiHelper.money(application.getInitialPayment().computeTotal()))
-                    .append(" - ").append(application.getInitialPayment().getMethod().getDisplayName())
-                    .append(" on ").append(application.getInitialPayment().getPaymentDate())
-                    .append(" (Ref ").append(application.getInitialPayment().getReferenceNo()).append(")\n");
+            rows.getChildren().add(UiHelper.detailRow("Payment",
+                    UiHelper.money(application.getInitialPayment().computeTotal())
+                            + " · " + application.getInitialPayment().getMethod().getDisplayName()
+                            + " · " + application.getInitialPayment().getPaymentDate()
+                            + " · Ref " + application.getInitialPayment().getReferenceNo()));
         } else {
-            text.append("Payment: not paid yet\n");
+            rows.getChildren().add(UiHelper.detailRow("Payment", "Not paid"));
         }
         if (application.getReviewer() != null) {
-            text.append("Reviewed by: ").append(application.getReviewer().getUsername())
-                    .append(" on ").append(application.getDateDecided()).append("\n");
+            rows.getChildren().add(UiHelper.detailRow("Reviewed",
+                    application.getReviewer().getUsername() + " · " + application.getDateDecided()));
         }
         if (application.getStatus() == ApplicationStatus.REJECTED) {
-            text.append("Reason for rejection: ").append(application.getRejectionReason()).append("\n");
+            rows.getChildren().add(UiHelper.detailRow("Rejection reason", application.getRejectionReason()));
         }
         if (application.getCurrentCertificate() != null) {
-            text.append("Certificate: ").append(application.getCurrentCertificate().getCertificateNo())
-                    .append(" - valid until ").append(application.getCurrentCertificate().getExpiryDate())
-                    .append(application.getCurrentCertificate().isExpiredOn(LocalDate.now()) ? " (expired)" : "");
+            rows.getChildren().add(UiHelper.detailRow("Certificate",
+                    application.getCurrentCertificate().getCertificateNo() + " · valid until "
+                            + application.getCurrentCertificate().getExpiryDate()
+                            + (application.getCurrentCertificate().isExpiredOn(LocalDate.now()) ? " (expired)" : "")));
         }
-
-        Label details = new Label(text.toString());
-        details.getStyleClass().add("readonly-value");
-        details.setWrapText(true);
-        detailCard.getChildren().add(details);
+        detailCard.getChildren().add(rows);
 
         // Next action for this application.
         HBox actions = new HBox(10);

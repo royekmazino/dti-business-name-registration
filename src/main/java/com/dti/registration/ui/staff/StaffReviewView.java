@@ -14,99 +14,75 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /**
- * DTI staff review screen (Phase 6): full application details, the payment
- * record, and the decision controls.
- *
- * <p>Approve: pick which proposed name to approve (radio list, default the
- * first) → confirmation → ReviewService issues the 5-year certificate.
- * Reject: type the reason (required, shown to the applicant) → confirmation.
- * Both buttons are disabled until the fee is paid, and hidden once decided.</p>
+ * DTI staff review screen: details on the left, payment record and decision
+ * controls on the right (landscape two-column layout).
  */
 public class StaffReviewView extends VBox {
 
     public StaffReviewView(MainApp app, DTIStaff staff, Application application) {
         setSpacing(16);
-        setPadding(new Insets(24));
+        setPadding(new Insets(22, 24, 24, 24));
 
         boolean pending = application.getStatus() == ApplicationStatus.PENDING;
         boolean paid = application.isPaid();
 
-        HBox heading = new HBox(10,
-                UiHelper.pageHeader("Review application " + application.getApplicationId(), null),
-                new StatusBadge(application.getStatus()));
+        Button backButton = UiHelper.secondaryButton("Back");
+        backButton.setOnAction(e -> app.showStaffApplications(staff));
+        VBox header = UiHelper.pageHeader("Review application", application.getApplicationId());
+        HBox.setHgrow(header, Priority.ALWAYS);
+        HBox headerRow = new HBox(12, header, new StatusBadge(application.getStatus()), backButton);
 
-        // ----- Applicant / owner -----
-        GridPane ownerGrid = new GridPane();
-        ownerGrid.setHgap(24);
-        ownerGrid.setVgap(8);
-        ownerGrid.add(UiHelper.readonlyField("Applicant", application.getApplicant().getFullName()), 0, 0);
-        ownerGrid.add(UiHelper.readonlyField("Username", application.getApplicant().getUsername()), 1, 0);
-        ownerGrid.add(UiHelper.readonlyField("Date of birth", String.valueOf(application.getApplicant().getBirthDate())), 0, 1);
-        ownerGrid.add(UiHelper.readonlyField("Citizenship", application.getApplicant().getCitizenship()), 1, 1);
-        ownerGrid.add(UiHelper.readonlyField("TIN", application.getApplicant().getTin()), 0, 2);
-        ownerGrid.add(UiHelper.readonlyField("Residential address", application.getApplicant().getResidentialAddress()), 1, 2);
+        VBox ownerCard = UiHelper.card(
+                UiHelper.cardTitle("Applicant"),
+                UiHelper.detailRow("Name", application.getApplicant().getFullName()),
+                UiHelper.detailRow("Username", application.getApplicant().getUsername()),
+                UiHelper.detailRow("Birth date", String.valueOf(application.getApplicant().getBirthDate())),
+                UiHelper.detailRow("Citizenship", application.getApplicant().getCitizenship()),
+                UiHelper.detailRow("TIN", application.getApplicant().getTin()),
+                UiHelper.detailRow("Address", application.getApplicant().getResidentialAddress()));
 
-        // ----- Business + proposed names -----
-        StringBuilder namesText = new StringBuilder();
-        for (int i = 0; i < application.getProposedNames().size(); i++) {
-            namesText.append(i + 1).append(". ").append(application.getProposedNames().get(i)).append("\n");
-        }
-        GridPane businessGrid = new GridPane();
-        businessGrid.setHgap(24);
-        businessGrid.setVgap(8);
-        businessGrid.add(UiHelper.readonlyField("Business type", application.getBusiness().getBusinessTypeLabel()), 0, 0);
-        businessGrid.add(UiHelper.readonlyField("Territorial scope",
-                application.getBusiness().getTerritorialScope().getDisplayName() + " - "
-                        + UiHelper.money(application.getBusiness().getTerritorialScope().getFee())), 1, 0);
-        businessGrid.add(UiHelper.readonlyField("Business address", application.getBusiness().getBusinessAddress()), 0, 1);
-        businessGrid.add(UiHelper.readonlyField("Business activity", application.getBusiness().getBusinessActivity()), 1, 1);
-        businessGrid.add(UiHelper.readonlyField("Submitted", String.valueOf(application.getDateSubmitted())), 0, 2);
-        businessGrid.add(UiHelper.readonlyField("Proposed names", namesText.toString().trim()), 1, 2);
+        VBox businessCard = UiHelper.card(
+                UiHelper.cardTitle("Business"),
+                UiHelper.detailRow("Type", application.getBusiness().getBusinessTypeLabel()),
+                UiHelper.detailRow("Scope", application.getBusiness().getTerritorialScope().getDisplayName()
+                        + " · " + UiHelper.money(application.getBusiness().getTerritorialScope().getFee())),
+                UiHelper.detailRow("Address", application.getBusiness().getBusinessAddress()),
+                UiHelper.detailRow("Activity", application.getBusiness().getBusinessActivity()),
+                UiHelper.detailRow("Submitted", String.valueOf(application.getDateSubmitted())));
 
-        // ----- Payment record -----
-        VBox paymentCard;
+        VBox left = new VBox(16, ownerCard, businessCard);
+        HBox.setHgrow(left, Priority.ALWAYS);
+
+        VBox right = new VBox(16, paymentCard(application));
+        right.getChildren().add(pending ? decisionCard(app, staff, application, paid) : decidedCard(application));
+        right.setPrefWidth(440);
+        right.setMinWidth(390);
+
+        HBox columns = new HBox(16, left, right);
+        columns.setFillHeight(true);
+
+        getChildren().addAll(headerRow, columns);
+    }
+
+    private VBox paymentCard(Application application) {
         if (application.getInitialPayment() != null) {
             Payment payment = application.getInitialPayment();
-            Label paymentText = new Label(
-                    "Paid: " + UiHelper.money(payment.computeTotal()) + " (fee "
-                            + UiHelper.money(payment.getBaseFee()) + " + stamp tax "
-                            + UiHelper.money(payment.getDocumentaryStampTax())
-                            + (payment.getLateFee() > 0 ? " + late fee " + UiHelper.money(payment.getLateFee()) : "")
-                            + ")\nMethod: " + payment.getMethod().getDisplayName()
-                            + "   ·   Date: " + payment.getPaymentDate()
-                            + "   ·   Reference: " + payment.getReferenceNo());
-            paymentText.getStyleClass().add("readonly-value");
-            paymentText.setWrapText(true);
-            paymentCard = UiHelper.card(UiHelper.cardTitle("Payment record"), paymentText);
-        } else {
-            Label unpaid = new Label("Not paid yet. This application cannot be approved or rejected "
-                    + "until the applicant pays the registration fee.");
-            unpaid.getStyleClass().add("warning-text");
-            unpaid.setWrapText(true);
-            paymentCard = UiHelper.card(UiHelper.cardTitle("Payment record"), unpaid);
+            VBox rows = new VBox(6,
+                    UiHelper.detailRow("Amount", UiHelper.money(payment.computeTotal())),
+                    UiHelper.detailRow("Method", payment.getMethod().getDisplayName()),
+                    UiHelper.detailRow("Date", String.valueOf(payment.getPaymentDate())),
+                    UiHelper.detailRow("Reference", payment.getReferenceNo()));
+            return UiHelper.card(UiHelper.cardTitle("Payment"), rows);
         }
-
-        Button backButton = UiHelper.secondaryButton("Back to applications");
-        backButton.setOnAction(e -> app.showStaffApplications(staff));
-
-        getChildren().addAll(
-                heading,
-                UiHelper.card(UiHelper.cardTitle("Applicant / owner information"), ownerGrid),
-                UiHelper.card(UiHelper.cardTitle("Business and proposed names"), businessGrid),
-                paymentCard);
-
-        // ----- Decision area -----
-        if (pending) {
-            getChildren().add(decisionCard(app, staff, application, paid));
-        } else {
-            getChildren().add(decidedCard(application));
-        }
-        getChildren().add(backButton);
+        Label unpaid = new Label("Not paid — cannot be decided yet.");
+        unpaid.getStyleClass().add("warning-text");
+        unpaid.setWrapText(true);
+        return UiHelper.card(UiHelper.cardTitle("Payment"), unpaid);
     }
 
     private VBox decisionCard(MainApp app, DTIStaff staff, Application application, boolean paid) {
@@ -127,6 +103,7 @@ public class StaffReviewView extends VBox {
         }
 
         Button approveButton = UiHelper.primaryButton("Approve application");
+        approveButton.setMaxWidth(Double.MAX_VALUE);
         approveButton.setDisable(!paid);
         approveButton.setOnAction(e -> {
             String chosenName = (String) nameGroup.getSelectedToggle().getUserData();
@@ -147,11 +124,12 @@ public class StaffReviewView extends VBox {
         });
 
         TextArea reasonArea = new TextArea();
-        reasonArea.setPromptText("Reason for rejection (required - shown to the applicant)");
+        reasonArea.setPromptText("Reason (required, shown to the applicant)");
         reasonArea.setPrefRowCount(3);
         reasonArea.getStyleClass().add("text-input");
 
         Button rejectButton = UiHelper.dangerButton("Reject application");
+        rejectButton.setMaxWidth(Double.MAX_VALUE);
         rejectButton.setDisable(!paid);
         rejectButton.setOnAction(e -> {
             String reason = reasonArea.getText() == null ? "" : reasonArea.getText().trim();
@@ -173,13 +151,14 @@ public class StaffReviewView extends VBox {
             }
         });
 
-        Label disabledNote = new Label(paid ? "" :
-                "Approve / Reject are disabled until the applicant has paid.");
+        Label disabledNote = new Label(paid ? "" : "Approve / Reject are disabled until the applicant has paid.");
         disabledNote.getStyleClass().add("hint-text");
+        disabledNote.setVisible(!paid);
+        disabledNote.setManaged(!paid);
 
         return UiHelper.card(
                 UiHelper.cardTitle("Decision"),
-                UiHelper.labelledField("Approve this proposed name", nameOptions),
+                UiHelper.labelledField("Approve a name", nameOptions),
                 approveButton,
                 new javafx.scene.control.Separator(),
                 UiHelper.labelledField("Or reject with a reason", reasonArea),
@@ -188,22 +167,19 @@ public class StaffReviewView extends VBox {
     }
 
     private VBox decidedCard(Application application) {
-        StringBuilder text = new StringBuilder();
-        text.append("Status: ").append(application.getStatus().getDisplayName()).append("\n");
+        VBox rows = new VBox(6);
         if (application.getReviewer() != null) {
-            text.append("Decided by: ").append(application.getReviewer().getUsername())
-                    .append(" on ").append(application.getDateDecided()).append("\n");
+            rows.getChildren().add(UiHelper.detailRow("Decided by",
+                    application.getReviewer().getUsername() + " · " + application.getDateDecided()));
         }
         if (application.getStatus() == ApplicationStatus.REJECTED) {
-            text.append("Reason: ").append(application.getRejectionReason());
+            rows.getChildren().add(UiHelper.detailRow("Reason", application.getRejectionReason()));
         }
         if (application.getCurrentCertificate() != null) {
-            text.append("Certificate: ").append(application.getCurrentCertificate().getCertificateNo())
-                    .append(" - valid until ").append(application.getCurrentCertificate().getExpiryDate());
+            rows.getChildren().add(UiHelper.detailRow("Certificate",
+                    application.getCurrentCertificate().getCertificateNo()
+                            + " · valid until " + application.getCurrentCertificate().getExpiryDate()));
         }
-        Label label = new Label(text.toString());
-        label.getStyleClass().add("readonly-value");
-        label.setWrapText(true);
-        return UiHelper.card(UiHelper.cardTitle("Decision"), label);
+        return UiHelper.card(UiHelper.cardTitle("Decision"), rows);
     }
 }

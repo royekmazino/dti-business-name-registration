@@ -18,18 +18,14 @@ import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 /**
- * Step 1 of the registration wizard (Phase 5): choose the business type,
- * then give the business address, activity, and territorial scope.
- *
- * <p>The agency decision is the model's job: this screen builds the actual
- * {@link Business} subclass the user picked and asks it
- * {@code getRegisteringAgency()} (polymorphism). If the agency is not the
- * DTI, we stop here and point the user to the SEC or CDA — no application
- * is created, and there is no {@code if-else} on type names anywhere.
- * The agency panel updates live as the user types/selects.</p>
+ * Step 1 of the registration wizard: choose the business type and enter
+ * business details. The agency is decided polymorphically by the chosen
+ * {@link Business} object; non-DTI types are redirected to the SEC/CDA.
  */
 public class BusinessTypeSelectionView extends VBox {
 
@@ -38,43 +34,48 @@ public class BusinessTypeSelectionView extends VBox {
 
     private final ToggleGroup typeGroup = new ToggleGroup();
     private final TextField addressField = UiHelper.textField("Business address");
-    private final TextField activityField = UiHelper.textField("e.g. Retail of sari-sari goods, food stall, online selling");
+    private final TextField activityField = UiHelper.textField("e.g. Retail of sari-sari goods");
     private final ComboBox<TerritorialScope> scopeCombo = new ComboBox<>();
     private final Label agencyPanel = new Label();
 
     public BusinessTypeSelectionView(MainApp app, Applicant applicant) {
         setSpacing(16);
-        setPadding(new Insets(24));
+        setPadding(new Insets(22, 24, 24, 24));
 
         scopeCombo.getItems().addAll(TerritorialScope.values());
-        scopeCombo.setPromptText("Choose territorial scope (determines the fee)");
+        scopeCombo.setPromptText("Choose territorial scope");
         scopeCombo.getStyleClass().add("text-input");
         scopeCombo.setMaxWidth(Double.MAX_VALUE);
+        addressField.setMaxWidth(Double.MAX_VALUE);
+        activityField.setMaxWidth(Double.MAX_VALUE);
 
-        agencyPanel.getStyleClass().addAll("agency-panel");
+        agencyPanel.getStyleClass().add("agency-panel");
         agencyPanel.setWrapText(true);
 
         Button continueButton = UiHelper.primaryButton("Continue");
+        continueButton.setMaxWidth(Double.MAX_VALUE);
         continueButton.setOnAction(e -> handleContinue(app, applicant));
 
         VBox typeCard = UiHelper.card(
-                UiHelper.cardTitle("1. What type of business is it?"),
-                typeOption(Kind.SOLE_PROPRIETORSHIP, "Sole Proprietorship",
-                        "Owned and managed by one person, who is personally responsible for its debts. Registers with the DTI."),
-                typeOption(Kind.PARTNERSHIP, "Partnership",
-                        "Owned by two or more persons who put in money, property, or work. Registers with the SEC."),
-                typeOption(Kind.CORPORATION, "Corporation",
-                        "Has its own legal personality, separate from its owners. Registers with the SEC."),
-                typeOption(Kind.COOPERATIVE, "Cooperative",
-                        "Owned and run by its members. Registers with the CDA (Cooperative Development Authority)."));
+                UiHelper.cardTitle("Business type"),
+                typeOption(Kind.SOLE_PROPRIETORSHIP, "Sole Proprietorship", "One owner · registers with DTI"),
+                typeOption(Kind.PARTNERSHIP, "Partnership", "Two or more owners · registers with SEC"),
+                typeOption(Kind.CORPORATION, "Corporation", "Separate legal personality · registers with SEC"),
+                typeOption(Kind.COOPERATIVE, "Cooperative", "Owned by members · registers with CDA"));
+        HBox.setHgrow(typeCard, Priority.ALWAYS);
 
         VBox detailsCard = UiHelper.card(
-                UiHelper.cardTitle("2. Business details"),
+                UiHelper.cardTitle("Business details"),
                 UiHelper.labelledField("Business address", addressField),
                 UiHelper.labelledField("Business activity", activityField),
                 UiHelper.labelledField("Territorial scope", scopeCombo),
                 agencyPanel,
                 continueButton);
+        detailsCard.setPrefWidth(430);
+        detailsCard.setMinWidth(380);
+
+        HBox columns = new HBox(16, typeCard, detailsCard);
+        columns.setFillHeight(true);
 
         // Live agency preview: rebuild the business whenever the input changes.
         typeGroup.selectedToggleProperty().addListener((obs, old, selected) -> updateAgencyPanel());
@@ -84,11 +85,9 @@ public class BusinessTypeSelectionView extends VBox {
         updateAgencyPanel();
 
         getChildren().addAll(
-                UiHelper.pageHeader("New business name registration",
-                        "Only sole proprietorships are registered with the DTI. Choose your business type to continue."),
+                UiHelper.pageHeader("New registration", "Sole proprietorships only."),
                 StepIndicator.forRegistration(0),
-                typeCard,
-                detailsCard);
+                columns);
     }
 
     private VBox typeOption(Kind kind, String name, String description) {
@@ -99,7 +98,9 @@ public class BusinessTypeSelectionView extends VBox {
         desc.getStyleClass().add("hint-text");
         desc.setWrapText(true);
         desc.setPadding(new Insets(0, 0, 0, 24));
-        return new VBox(2, radio, desc);
+        VBox box = new VBox(2, radio, desc);
+        box.getStyleClass().add("type-option");
+        return box;
     }
 
     private Kind selectedKind() {
@@ -111,7 +112,7 @@ public class BusinessTypeSelectionView extends VBox {
 
     /**
      * Builds the real model object for the current input, or {@code null}
-     * while any required input is still missing. No placeholders, no dummies.
+     * while any required input is still missing.
      */
     private Business buildBusinessOrNull() {
         Kind kind = selectedKind();
@@ -133,26 +134,20 @@ public class BusinessTypeSelectionView extends VBox {
 
     private void updateAgencyPanel() {
         Business business = buildBusinessOrNull();
-        if (business == null) {
-            agencyPanel.setText(selectedKind() == null
-                    ? "Select a business type above. We will tell you right away which agency handles it."
-                    : "Now enter the business address, activity, and territorial scope to check the agency.");
-            setAgencyPanelStyle(false);
+        boolean show = business != null;
+        agencyPanel.setVisible(show);
+        agencyPanel.setManaged(show);
+        if (!show) {
             return;
         }
-        RegisteringAgency agency = business.getRegisteringAgency();   // <-- the polymorphic call
+        RegisteringAgency agency = business.getRegisteringAgency();   // polymorphic call
         if (agency.isDTI()) {
-            agencyPanel.setText("Good news: a " + business.getBusinessTypeLabel()
-                    + " registers with the DTI (" + agency.getFullName()
-                    + "). Registration fee for " + business.getTerritorialScope().getDisplayName()
-                    + ": " + UiHelper.money(business.getTerritorialScope().getFee())
-                    + ". Click Continue to propose your business names.");
+            agencyPanel.setText("DTI registration · Fee "
+                    + UiHelper.money(business.getTerritorialScope().getFee()));
             setAgencyPanelStyle(true);
         } else {
-            agencyPanel.setText("Please register with the " + agency.getCode()
-                    + " (" + agency.getFullName() + ") instead. A "
-                    + business.getBusinessTypeLabel() + " cannot be registered with the DTI, "
-                    + "so this system cannot accept it.");
+            agencyPanel.setText(business.getBusinessTypeLabel() + " registers with the "
+                    + agency.getCode() + ", not the DTI.");
             setAgencyPanelStyle(false);
         }
     }
@@ -161,17 +156,14 @@ public class BusinessTypeSelectionView extends VBox {
         Business business = buildBusinessOrNull();
         if (business == null) {
             UiHelper.showError("Incomplete details",
-                    "Please choose a business type and enter the business address, "
-                            + "business activity, and territorial scope.");
+                    "Please choose a business type and complete the business details.");
             return;
         }
         RegisteringAgency agency = business.getRegisteringAgency();
         if (!agency.isDTI()) {
             UiHelper.showInfo("Register with the " + agency.getCode(),
                     "A " + business.getBusinessTypeLabel() + " is registered with the "
-                            + agency.getCode() + " (" + agency.getFullName() + "), not the DTI.\n\n"
-                            + "Please file your registration with that agency instead. "
-                            + "This system only handles DTI sole proprietorship registrations.");
+                            + agency.getCode() + " (" + agency.getFullName() + "), not the DTI.");
             return;
         }
         app.showApplicationForm(applicant, business);

@@ -10,6 +10,8 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -91,6 +93,36 @@ public final class UiHelper {
         valueLabel.getStyleClass().add("readonly-value");
         valueLabel.setWrapText(true);
         return labelledField(labelText, valueLabel);
+    }
+
+    /** Compact label-on-left, value-on-right row for detail and account cards. */
+    public static HBox detailRow(String labelText, String value) {
+        Label label = new Label(labelText);
+        label.getStyleClass().add("detail-label");
+        label.setMinWidth(96);
+        Label valueLabel = new Label(value == null || value.isBlank() ? "-" : value);
+        valueLabel.getStyleClass().add("info-value");
+        valueLabel.setWrapText(true);
+        HBox.setHgrow(valueLabel, Priority.ALWAYS);
+        HBox row = new HBox(12, label, valueLabel);
+        row.getStyleClass().add("detail-row");
+        return row;
+    }
+
+    /** Label on the left, amount on the right. {@code total} emphasises the final amount. */
+    public static HBox amountRow(String labelText, String value, boolean total) {
+        Label label = new Label(labelText);
+        label.getStyleClass().add(total ? "amount-total" : "amount-label");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        Label valueLabel = new Label(value);
+        valueLabel.getStyleClass().add(total ? "amount-total" : "amount-value");
+        HBox row = new HBox(12, label, spacer, valueLabel);
+        row.getStyleClass().add("amount-row");
+        if (total) {
+            row.getStyleClass().add("amount-row-total");
+        }
+        return row;
     }
 
     // ----- Buttons -----

@@ -63,9 +63,7 @@ public class CertificateView extends VBox {
         body.setWrapText(true);
         body.setAlignment(Pos.CENTER);
 
-        Label note = new Label("This registration is valid for five (5) years and cannot be transferred "
-                + "to another owner. Renewal may be filed within the last 60 days of validity; "
-                + "late renewal adds 50% of the registration fee.");
+        Label note = new Label("Valid for 5 years · Non-transferable · Late renewal: +50% of fee");
         note.getStyleClass().add("hint-text");
         note.setWrapText(true);
 

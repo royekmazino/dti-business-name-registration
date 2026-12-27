@@ -3,6 +3,7 @@ package com.dti.registration.ui.applicant;
 import com.dti.registration.model.Applicant;
 import com.dti.registration.model.Application;
 import com.dti.registration.model.Certificate;
+import com.dti.registration.model.Payment;
 import com.dti.registration.model.PaymentMethod;
 import com.dti.registration.service.ValidationException;
 import com.dti.registration.ui.MainApp;
@@ -12,31 +13,30 @@ import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 
 /**
- * Renewal screen (Phase 5). Renews the CURRENT certificate through
- * PaymentService, which creates a NEW renewal payment record and a NEW
- * certificate valid for another 5 years. Late fee (50% of the registration
- * fee, only when the old certificate has already expired) is shown before
- * the user confirms — no surprises.
+ * Renewal screen: renews the current certificate through PaymentService,
+ * creating a new renewal payment record and a new 5-year certificate.
  */
 public class RenewalView extends VBox {
 
     public RenewalView(MainApp app, Applicant applicant, Application application) {
         setSpacing(16);
-        setPadding(new Insets(24));
+        setPadding(new Insets(22, 24, 24, 24));
 
         Certificate cert = application.getCurrentCertificate();
         LocalDate today = LocalDate.now();
 
         if (cert == null) {
             getChildren().addAll(
-                    UiHelper.pageHeader("Renew registration", "This application has no certificate to renew."),
+                    UiHelper.pageHeader("Renew registration", "No certificate to renew."),
                     backRow(app, applicant));
             return;
         }
@@ -45,21 +45,23 @@ public class RenewalView extends VBox {
         boolean due = cert.isDueForRenewalOn(today);
         double fee = cert.getTerritorialScope().getFee();
         double lateFee = app.getPaymentService().calculateLateFee(cert, today);
-        double stamp = com.dti.registration.model.Payment.DOCUMENTARY_STAMP_TAX;
+        double stamp = Payment.DOCUMENTARY_STAMP_TAX;
 
-        Label breakdown = new Label(
-                "Certificate: " + cert.getCertificateNo() + " - " + cert.getBusinessName() + "\n"
-                        + "Expires: " + cert.getExpiryDate()
-                        + (expired ? " (EXPIRED - late renewal)" : due ? " (renewal window open)" : " (not due yet)") + "\n\n"
-                        + "Registration fee:  " + UiHelper.money(fee) + "\n"
-                        + "Late fee (50% of fee, only if expired):  " + UiHelper.money(lateFee) + "\n"
-                        + "Documentary stamp tax:  " + UiHelper.money(stamp) + "\n"
-                        + "Total to pay:  " + UiHelper.money(fee + lateFee + stamp));
-        breakdown.getStyleClass().add("readonly-value");
-        breakdown.setWrapText(true);
+        VBox summaryCard = UiHelper.card(
+                UiHelper.cardTitle("Renewal summary"),
+                UiHelper.detailRow("Business", cert.getBusinessName()),
+                UiHelper.detailRow("Certificate", cert.getCertificateNo()),
+                UiHelper.detailRow("Expires", cert.getExpiryDate()
+                        + (expired ? " (expired)" : due ? " (due)" : "")),
+                UiHelper.amountRow("Registration fee", UiHelper.money(fee), false),
+                UiHelper.amountRow("Late fee (50%)", UiHelper.money(lateFee), false),
+                UiHelper.amountRow("Documentary stamp tax", UiHelper.money(stamp), false),
+                UiHelper.amountRow("Total to pay", UiHelper.money(fee + lateFee + stamp), true));
+        summaryCard.setPrefWidth(420);
+        summaryCard.setMinWidth(360);
 
         ToggleGroup methodGroup = new ToggleGroup();
-        VBox methodOptions = new VBox(6);
+        VBox methodOptions = new VBox(8);
         for (PaymentMethod method : PaymentMethod.values()) {
             RadioButton radio = new RadioButton(method.getDisplayName());
             radio.setUserData(method);
@@ -67,10 +69,11 @@ public class RenewalView extends VBox {
             methodOptions.getChildren().add(radio);
         }
         if (!methodOptions.getChildren().isEmpty()) {
-            methodGroup.selectToggle((javafx.scene.control.Toggle) methodOptions.getChildren().get(0));
+            methodGroup.selectToggle((Toggle) methodOptions.getChildren().get(0));
         }
 
         Button renewButton = UiHelper.primaryButton("Pay and renew");
+        renewButton.setMaxWidth(Double.MAX_VALUE);
         renewButton.setDisable(!due);
         renewButton.setOnAction(e -> {
             PaymentMethod chosen = (PaymentMethod) methodGroup.getSelectedToggle().getUserData();
@@ -81,14 +84,11 @@ public class RenewalView extends VBox {
             }
             try {
                 Certificate renewed = app.getPaymentService().renewCertificate(application, chosen);
-                // In remote mode our local copy is stale - fetch the server's fresh copy
-                // (in local mode this simply returns the same up-to-date application).
                 Application fresh = app.getApplicationService().findApplicationById(application.getApplicationId());
                 String ref = fresh != null && fresh.getLatestPayment() != null
                         ? fresh.getLatestPayment().getReferenceNo() : "-";
                 UiHelper.showInfo("Registration renewed",
-                        "Your registration has been renewed.\n"
-                                + "New certificate: " + renewed.getCertificateNo() + "\n"
+                        "New certificate: " + renewed.getCertificateNo() + "\n"
                                 + "Valid until: " + renewed.getExpiryDate() + "\n"
                                 + "Payment reference: " + ref);
                 app.showCertificate(applicant, fresh != null ? fresh : application);
@@ -98,31 +98,41 @@ public class RenewalView extends VBox {
         });
 
         Label notDueNote = new Label(due ? "" :
-                "Renewal opens 60 days before expiry (" + cert.getExpiryDate().minusDays(60) + ").");
+                "Renewal opens 60 days before expiry ("
+                        + cert.getExpiryDate().minusDays(60) + ").");
         notDueNote.getStyleClass().add("warning-text");
+        notDueNote.setWrapText(true);
+        notDueNote.setVisible(!due);
+        notDueNote.setManaged(!due);
 
-        Label simulatedNote = new Label("Simulated payment - no real charge will be made, "
-                + "but a separate renewal payment record is created (your first payment stays on record).");
+        Label simulatedNote = new Label("Simulated payment. A separate renewal payment record is created.");
         simulatedNote.getStyleClass().add("hint-text");
         simulatedNote.setWrapText(true);
 
-        HBox buttons = new HBox(10, renewButton, backRow(app, applicant));
+        Button back = UiHelper.secondaryButton("Back to certificates");
+        back.setMaxWidth(Double.MAX_VALUE);
+        back.setOnAction(e -> app.showCertificates(applicant));
+
+        VBox paymentCard = UiHelper.card(
+                UiHelper.cardTitle("Payment method"),
+                UiHelper.labelledField("Choose a method", methodOptions),
+                simulatedNote,
+                notDueNote,
+                renewButton,
+                back);
+        HBox.setHgrow(paymentCard, Priority.ALWAYS);
+
+        HBox columns = new HBox(16, summaryCard, paymentCard);
+        columns.setFillHeight(true);
 
         getChildren().addAll(
-                UiHelper.pageHeader("Renew registration",
-                        "A renewal creates a new payment record and a new certificate valid for 5 years."),
+                UiHelper.pageHeader("Renew registration", "Extends your certificate by 5 years."),
                 StepIndicator.forRegistration(4),
-                UiHelper.card(
-                        UiHelper.cardTitle("Renewal payment"),
-                        breakdown,
-                        UiHelper.labelledField("Payment method", methodOptions),
-                        simulatedNote,
-                        notDueNote,
-                        buttons));
+                columns);
     }
 
     private static HBox backRow(MainApp app, Applicant applicant) {
-        Button back = UiHelper.secondaryButton("Back to my certificates");
+        Button back = UiHelper.secondaryButton("Back to certificates");
         back.setOnAction(e -> app.showCertificates(applicant));
         return new HBox(back);
     }
