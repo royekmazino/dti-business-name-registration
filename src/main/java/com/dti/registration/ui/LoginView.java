@@ -3,6 +3,7 @@ package com.dti.registration.ui;
 import com.dti.registration.model.Applicant;
 import com.dti.registration.model.DTIStaff;
 import com.dti.registration.model.User;
+import com.dti.registration.network.NetworkSettings;
 import com.dti.registration.service.AuthService;
 import com.dti.registration.service.ValidationException;
 import com.dti.registration.ui.components.UiHelper;
@@ -34,6 +35,9 @@ import javafx.scene.layout.VBox;
  * </ul>
  */
 public class LoginView extends HBox {
+
+    private static final String MODE_LOCAL = "Single-device (local)";
+    private static final String MODE_SERVER = "Connect to server (network)";
 
     private final MainApp app;
     private final ComboBox<String> modeCombo = new ComboBox<>();
@@ -107,12 +111,15 @@ public class LoginView extends HBox {
         StackPane.setAlignment(brandContent, Pos.CENTER_LEFT);
 
         // ================= Right form panel =================
-        modeCombo.getItems().addAll("Single-device (local)", "Connect to server (network)");
-        modeCombo.setValue("Single-device (local)");
+        modeCombo.getItems().addAll(MODE_LOCAL, MODE_SERVER);
+        // If auto-connect already succeeded, or was attempted and failed, show server mode.
+        boolean serverModeStart = app.isRemoteConnected()
+                || (NetworkSettings.AUTO_CONNECT && app.getStartupConnectionError() != null);
+        modeCombo.setValue(serverModeStart ? MODE_SERVER : MODE_LOCAL);
         modeCombo.getStyleClass().add("text-input");
         modeCombo.setMaxWidth(Double.MAX_VALUE);
-        hostField.setText("127.0.0.1");
-        portField.setText("5050");
+        hostField.setText(NetworkSettings.SERVER_IP);
+        portField.setText(String.valueOf(NetworkSettings.SERVER_PORT));
         portField.setPrefWidth(95);
         connectionStatus.getStyleClass().add("hint-text");
         connectionStatus.setWrapText(true);
@@ -250,7 +257,7 @@ public class LoginView extends HBox {
     }
 
     private boolean serverModeSelected() {
-        return "Connect to server (network)".equals(modeCombo.getValue());
+        return MODE_SERVER.equals(modeCombo.getValue());
     }
 
     private void handleConnect() {
@@ -287,6 +294,11 @@ public class LoginView extends HBox {
         } else if (!serverMode) {
             connectionStatus.getStyleClass().setAll("hint-text");
             connectionStatus.setText("Single-device (local) mode - data stays on this device.");
+        } else if (app.getStartupConnectionError() != null) {
+            connectionStatus.getStyleClass().setAll("error-text");
+            connectionStatus.setText("Could not auto-connect to " + hostField.getText() + ":" + portField.getText()
+                    + ". " + app.getStartupConnectionError()
+                    + " Start the server on that PC, then click \"Connect to server\" to retry.");
         } else {
             connectionStatus.getStyleClass().setAll("hint-text");
             connectionStatus.setText("Server mode: enter the IP shown in the server window, "

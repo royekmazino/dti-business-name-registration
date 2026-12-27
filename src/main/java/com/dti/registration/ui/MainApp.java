@@ -9,6 +9,7 @@ import com.dti.registration.model.Business;
 // model type is used in method signatures below to avoid the name clash.
 import com.dti.registration.model.DTIStaff;
 import com.dti.registration.network.DTIClient;
+import com.dti.registration.network.NetworkSettings;
 import com.dti.registration.network.RemoteApplicationService;
 import com.dti.registration.network.RemoteAuthService;
 import com.dti.registration.network.RemotePaymentService;
@@ -70,6 +71,7 @@ public class MainApp extends Application {
     private PaymentService paymentService;
     private ReviewService reviewService;
     private DTIClient remoteClient;
+    private String startupConnectionError;
 
     @Override
     public void start(Stage primaryStage) {
@@ -85,6 +87,16 @@ public class MainApp extends Application {
         } catch (DataStorageException e) {
             UiHelper.showError("Cannot start the program", e.getMessage());
             return;
+        }
+
+        // Demo convenience: connect to the server configured in NetworkSettings.
+        // On failure, stay in local mode and let the login screen explain why.
+        if (NetworkSettings.AUTO_CONNECT) {
+            try {
+                connectToServer(NetworkSettings.SERVER_IP, NetworkSettings.SERVER_PORT);
+            } catch (ValidationException e) {
+                startupConnectionError = e.getMessage();
+            }
         }
 
         stage.setTitle("DTI Business Name Registration System");
@@ -208,10 +220,16 @@ public class MainApp extends Application {
         this.applicationService = new RemoteApplicationService(client);
         this.paymentService = new RemotePaymentService(client);
         this.reviewService = new RemoteReviewService(client);
+        this.startupConnectionError = null;
     }
 
     public boolean isRemoteConnected() {
         return remoteClient != null;
+    }
+
+    /** @return why auto-connect failed at startup, or {@code null} if it was not needed/succeeded */
+    public String getStartupConnectionError() {
+        return startupConnectionError;
     }
 
     /** @return a short description of the current mode, for status labels */

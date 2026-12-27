@@ -24,9 +24,13 @@ Java 25+ · JavaFX 21 (built in code, no FXML) · Maven · one external CSS file
 ## Build & run
 ```powershell
 mvn javafx:run   # GUI
-mvn test         # 34 tests: model rules + services/storage + networking (real-socket two-client flow)
+mvn test         # 36 tests: model + text storage/format + networking
 ```
 Requires JDK 25+ and Maven 3.9+ on PATH. Delete `data/dti-data.txt` to reset all data.
+
+**Apache NetBeans:** File → Open Project → select this folder → press **F6**.
+For a two-PC demo, edit the `SERVER_IP` line in `NetworkSettings.java`
+(or use the Connect panel on the login screen) — see [docs/NETBEANS.md](docs/NETBEANS.md).
 
 ## Sample staff account (seeded on first run)
 - Username: `dti_staff`  ·  Password: `Staff123!` (stored only as a salted hash)
@@ -34,10 +38,12 @@ Requires JDK 25+ and Maven 3.9+ on PATH. Delete `data/dti-data.txt` to reset all
 ## Project layout
 - `model` — classes, interfaces, enums (encapsulation/inheritance/abstraction/polymorphism)
 - `service` — business rules (auth, applications, payments/renewals, staff review)
-- `data` — `AppDatabase` + `DataStore` (serialization file storage)
+- `data` — `AppDatabase` + `DataStore` (plain-text file storage)
+- `network` — `NetworkSettings` (IP/port), `DTIServer`/`ServerMain`, `DTIClient`, remote services
 - `ui` — `MainApp` navigation, sidebar shell, login/register,
   `applicant/` screens, `staff/` screens, `components/` (badges, step indicator, helpers)
 
 Docs: `docs/PHASE1_DESIGN.md` (final design + fixes vs. the PDF UML) ·
 `docs/PHASE2_MODEL.md` · `docs/PHASE3_SERVICES.md` · `docs/NETWORKING.md` (two-device setup) ·
+`docs/NETBEANS.md` (NetBeans + code-controlled IP) ·
 `docs/FINAL_GUIDE.md` (how to run, manual test script, where each OOP concept lives).

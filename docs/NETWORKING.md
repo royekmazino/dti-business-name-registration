@@ -55,6 +55,10 @@ mvn javafx:run
 
 On the login screen: choose **Connect to server (network)**, enter the IP printed by the
 server + port `5050`, click **Connect to server**, then Register/Log in as usual.
+
+**Shortcut (IP in code):** edit `src/main/java/com/dti/registration/network/NetworkSettings.java`
+and set `SERVER_IP` to the server's IP; with `AUTO_CONNECT = true` the app connects when it starts.
+NetBeans steps: see [NETBEANS.md](NETBEANS.md).
 Staff log in with `dti_staff` / `Staff123!` on the admin device.
 
 **Single-PC demo:** run the server command in one terminal and `mvn javafx:run` in another,
